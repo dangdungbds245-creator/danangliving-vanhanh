@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DanangLiving – Cổng Chủ nhà</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f2a44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DL Chủ nhà">
+<link rel="icon" href="../nhan-vien/icon-192.png">
+<link rel="apple-touch-icon" href="../nhan-vien/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1f2a44; --navy-2:#2c3a5c; --sand:#f6f1e8; --sand-2:#ece3d3; --brass:#a8834a;
+    --ink:#1f2a44; --muted:#6b7385; --line:#e4ddd0; --white:#fff;
+    --ok:#2f7d5b; --ok-bg:#e5f3ec; --warn:#a26a12; --warn-bg:#fbefd9; --bad:#b23b3b; --bad-bg:#f8e3e3;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:var(--sand);color:var(--ink);font-size:15px;line-height:1.5}
+  a{color:var(--navy-2)}
+  .serif{font-family:'Lora',Georgia,serif}
+  .wrap{max-width:1600px;margin:0 auto;padding:0 clamp(18px,4vw,56px)}
+  /* header */
+  header{background:var(--navy);color:#fff}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+  .brand{font-family:'Lora',serif;font-size:22px;letter-spacing:.3px}
+  .brand span{color:#d8bd8c}
+  .who{font-size:13px;opacity:.85;text-align:right}
+  .who button{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:20px;padding:3px 12px;margin-left:8px;cursor:pointer;font:inherit;font-size:12px}
+  nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  nav button{background:none;border:0;color:#c9cfdc;padding:12px 14px;font:inherit;font-weight:500;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button.on{color:#fff;border-color:#d8bd8c}
+  .badge{display:inline-block;background:#d8bd8c;color:var(--navy);border-radius:10px;font-size:11px;font-weight:700;padding:0 7px;margin-left:5px}
+  .demo{background:var(--warn-bg);color:var(--warn);font-size:13px;text-align:center;padding:6px}
+  main{padding:24px 0 60px}
+  h1{font-family:'Lora',serif;font-weight:600;font-size:26px;margin:0 0 4px}
+  h2{font-family:'Lora',serif;font-weight:600;font-size:19px;margin:28px 0 12px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  /* cards */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .kpi{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+  .kpi .l{font-size:13px;color:var(--muted)}
+  .kpi .v{font-size:24px;font-weight:700;margin-top:2px}
+  .kpi .n{font-size:12px;color:var(--muted)}
+  .kpi.click{cursor:pointer}
+  .kpi.alert{border-color:var(--brass);background:#fffaf1}
+  .units{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}
+  @media (min-width:1100px){ .unit .img{height:170px} .kpi{padding:20px 24px} .kpi .v{font-size:28px} }
+  .unit{background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .unit .img{height:130px;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 55%,var(--brass) 140%);background-size:cover;background-position:center;position:relative}
+  .unit .img .code{position:absolute;left:14px;bottom:10px;color:#fff;font-family:'Lora',serif;font-size:20px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .unit .img .pill{position:absolute;right:12px;top:12px}
+  .unit .body{padding:14px 16px}
+  .unit .proj{font-weight:600}
+  .unit .meta{font-size:13px;color:var(--muted);margin-bottom:10px}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--sand-2);font-size:14px}
+  .row .k{color:var(--muted)}
+  .row .v{text-align:right;font-weight:500}
+  .pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--sand-2);color:var(--navy)}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+  .unit .img .pill{background:rgba(255,255,255,.92)}
+  /* tables */
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:6px 0;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px 16px;text-align:left;border-bottom:1px solid var(--sand-2);white-space:nowrap}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right}
+  tr.total td{font-weight:700;border-bottom:0;background:#fbf8f2}
+  td.wrap-txt{white-space:normal;min-width:200px}
+  .formula{background:var(--navy);color:#fff;border-radius:var(--r);padding:16px 18px;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+  .formula .t{font-size:12px;color:#c9cfdc;width:100%}
+  .formula b{font-size:20px}
+  .formula .op{color:#d8bd8c;font-size:18px}
+  .formula .res b{color:#f0d9ae}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink)}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+  .btn{display:inline-block;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn.p{background:var(--navy);color:#fff} .btn.g{background:var(--ok);color:#fff} .btn.r{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+  .btn.s{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:default}
+  /* approvals */
+  .req{background:var(--white);border:1px solid var(--brass);border-radius:var(--r);padding:18px;margin-bottom:14px}
+  .req h3{margin:0 0 4px;font-size:17px}
+  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .quote{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .quote.best{border-color:var(--ok);background:var(--ok-bg)}
+  .quote .l{font-size:12px;color:var(--muted)} .quote .v{font-weight:700;font-size:18px}
+  .req textarea{width:100%;margin:6px 0 10px;min-height:44px}
+  .actions{display:flex;gap:10px}
+  /* timeline */
+  .tl{position:relative;margin-left:8px;border-left:2px solid var(--line);padding-left:20px}
+  .ev{position:relative;background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+  .ev:before{content:'';position:absolute;left:-28px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--brass);border:2px solid var(--sand)}
+  .ev .d{font-size:12px;color:var(--muted)}
+  .ev .t{font-weight:600;margin:2px 0}
+  .ev .links a{font-size:13px;margin-right:12px}
+  .empty{color:var(--muted);text-align:center;padding:30px;background:var(--white);border:1px dashed var(--line);border-radius:var(--r)}
+  /* login */
+  .login{max-width:400px;margin:8vh auto;background:#fff;border-radius:18px;padding:32px;border:1px solid var(--line)}
+  .login h1{font-size:24px}
+  .login input{width:100%;margin:6px 0 12px}
+  .login .btn{width:100%}
+  .login label{display:block;font-size:13px;font-weight:600;margin-top:4px}
+  .msg{font-size:13px;margin:10px 0;color:var(--muted)} .msg.err{color:var(--bad)}
+  .modal{position:fixed;inset:0;background:rgba(20,26,40,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+  .modal .box{background:#fff;border-radius:16px;max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:18px;position:relative}
+  .modal .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--muted)}
+  .modal img{max-width:100%;border-radius:10px;display:block;margin:18px auto 0}
+  .modal iframe{width:100%;height:75vh;border:0;margin-top:18px}
+  .hidden{display:none!important}
+  .loading{text-align:center;color:var(--muted);padding:60px}
+  @media (max-width:560px){ h1{font-size:22px} .quotes{grid-template-columns:1fr} th,td{padding:9px 10px} }
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo hidden">Bản xem thử – dữ liệu giả. Bấm duyệt/từ chối chỉ đổi trên màn hình, không lưu.</div>
+
+<!-- ĐĂNG NHẬP -->
+<div id="login" class="hidden">
+  <div class="login">
+    <div class="brand serif" style="color:var(--navy);font-size:20px">Danang<span style="color:var(--brass)">Living</span></div>
+    <h1 style="margin-top:18px">Cổng Chủ nhà</h1>
+    <p class="sub">Theo dõi căn hộ, đối soát tiền thuê và duyệt chi phí.</p>
+    <form id="buocMk" autocomplete="on">
+      <label>Số điện thoại</label>
+      <input id="sdt" name="username" type="tel" inputmode="tel" autocomplete="username" placeholder="09xx xxx xxx">
+      <label>Mật khẩu</label>
+      <input id="mk" name="password" type="password" autocomplete="current-password" placeholder="••••••">
+      <button class="btn p" id="btnDangNhap" type="submit">Đăng nhập</button>
+      <p class="msg"><a href="#" id="lnkKichHoat">Lần đầu / Quên mật khẩu?</a> · <a href="#" id="lnkEmail">Đăng nhập bằng email</a></p>
+    </form>
+    <form id="buocKichHoat" class="hidden" autocomplete="on">
+      <p class="msg" style="margin-top:0">Nhập mã kích hoạt 6 số DanangLiving gửi anh/chị qua Zalo, rồi đặt mật khẩu mới.</p>
+      <label>Số điện thoại</label>
+      <input id="khSdt" name="username" type="tel" inputmode="tel" autocomplete="username" placeholder="09xx xxx xxx">
+      <label>Mã kích hoạt</label>
+      <input id="khMa" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 số">
+      <label>Mật khẩu mới (ít nhất 6 ký tự)</label>
+      <input id="khMk" name="password" type="password" autocomplete="new-password">
+      <label>Nhập lại mật khẩu mới</label>
+      <input id="khMk2" type="password" autocomplete="new-password">
+      <button class="btn p" id="btnKichHoat" type="submit">Đặt mật khẩu và đăng nhập</button>
+      <p class="msg"><a href="#" class="veMk">‹ Quay lại đăng nhập</a></p>
+    </form>
+    <div id="buocEmail" class="hidden">
+      <label>Email đã đăng ký với DanangLiving</label>
+      <input id="email" type="email" autocomplete="email" placeholder="email@vidu.com">
+      <button class="btn p" id="btnGuiMa">Nhận mã đăng nhập</button>
+      <p class="msg"><a href="#" class="veMk">‹ Đăng nhập bằng số điện thoại</a></p>
+    </div>
+    <div id="buocMa" class="hidden">
+      <label>Mã 6 số trong email</label>
+      <input id="ma" inputmode="numeric" maxlength="6" placeholder="••••••">
+      <button class="btn p" id="btnXacNhan">Đăng nhập</button>
+      <p class="msg"><a href="#" id="lnkDoiEmail">Dùng email khác</a></p>
+    </div>
+    <p id="loginMsg" class="msg"></p>
+    <p class="msg" style="margin-top:14px"><a href="../">‹ Chọn vai trò khác</a></p>
+  </div>
+</div>
+
+<!-- ỨNG DỤNG -->
+<div id="app" class="hidden">
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">Danang<span>Living</span></div>
+        <div class="who"><span id="tenChu"></span><button id="btnThoat">Đăng xuất</button></div>
+      </div>
+      <nav id="nav">
+        <button data-tab="tongquan" class="on">Tổng quan</button>
+        <button data-tab="doisoat">Đối soát tháng</button>
+        <button data-tab="duyetchi">Duyệt chi<span id="badge" class="badge hidden"></span></button>
+        <button data-tab="nhatky">Nhật ký căn</button>
+        <button data-tab="hoso">Hồ sơ</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="main"><div class="loading">Đang tải dữ liệu…</div></main>
+  <div id="modal" class="modal hidden"><div class="box"><button class="x" id="modalX" aria-label="Đóng">×</button><div id="modalBody"></div></div></div>
+</div>
+
+<script>
+/* ================================================================ KẾT NỐI */
+var API = 'https://script.google.com/macros/s/AKfycbxJPdtIWtl4HovZ_jhzaXvHHASVpoOmLqewzSX3JdgCZlier1NJ7vB36Bu8Ogop-OoU/exec';
+var DEMO = /[?&]demo=1/.test(location.search); // ?demo=1: bản xem thử với dữ liệu giả
+var PHIEN = null, DATA = null, TAB = 'tongquan', THANG_CHON = null, CAN_LOC = '';
+
+function goi(ten) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (DEMO) return Promise.resolve().then(function () { return DEMO_API[ten].apply(null, args); });
+  return fetch(API, { method: 'POST', body: JSON.stringify({ hanhDong: 'chu', ten: ten, args: args }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) { if (r && 'kq' in r) return r.kq; throw new Error((r && r.thongBao) || 'Có lỗi, vui lòng thử lại.'); });
+}
+function luuPhien(p) { PHIEN = p; try { p ? localStorage.setItem('dl_phien', p) : localStorage.removeItem('dl_phien'); } catch (e) {} }
+function docPhien() { try { return localStorage.getItem('dl_phien'); } catch (e) { return null; } }
+
+/* ================================================================ TIỆN ÍCH */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function tien(n) { n = Number(n || 0); return n.toLocaleString('vi-VN') + ' đ'; }
+function trieu(n) { n = Number(n || 0); return (n / 1e6).toLocaleString('vi-VN', {maximumFractionDigits: 2}) + ' tr'; }
+function ngay(s) { if (!s) return ''; var p = String(s).split(' '), d = p[0].split('-'); return d[2] + '/' + d[1] + '/' + d[0] + (p[1] ? ' ' + p[1] : ''); }
+function tenThang(t) { var p = String(t).split('-'); return 'Tháng ' + Number(p[1]) + '/' + p[0]; }
+/* Nút xem tệp: máy chủ kiểm tra quyền rồi gửi tệp về, chủ không cần quyền Drive. */
+function tep(bang, ma, cot, giaTri, chu) {
+  if (!String(giaTri || '').trim()) return '';
+  return '<a href="#" data-tep="' + esc(bang) + '|' + esc(ma) + '|' + esc(cot) + '">' + esc(chu) + '</a>';
+}
+var TEP_CACHE = {};
+function moTep(khoa, cb) {
+  if (TEP_CACHE[khoa]) return cb(TEP_CACHE[khoa]);
+  var p = khoa.split('|'), cot = p.pop(), bang = p.shift(), ma = p.join('|');
+  goi('layTep', PHIEN, bang, ma, cot).then(function (r) {
+    if (r.ok && r.data) {
+      var bin = atob(r.data), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      r.blobUrl = URL.createObjectURL(new Blob([arr], {type: r.mime}));
+      delete r.data;
+    }
+    if (r.ok) TEP_CACHE[khoa] = r;
+    cb(r);
+  }).catch(function () { cb({ok: false, thongBao: 'Không mở được tệp, vui lòng thử lại.'}); });
+}
+function hienTep(khoa) {
+  var m = $('modal'), body = $('modalBody');
+  body.innerHTML = '<div class="loading">Đang mở tệp…</div>'; m.classList.remove('hidden');
+  moTep(khoa, function (r) {
+    if (!r.ok) { body.innerHTML = '<p class="msg err">' + esc(r.thongBao) + '</p>'; return; }
+    if (r.url) { body.innerHTML = '<p>Tệp nằm ở trang ngoài.</p><a class="btn p" target="_blank" rel="noopener" href="' + esc(r.url) + '">Mở tệp</a>'; return; }
+    var ten = esc(r.ten || 'tep');
+    if (/^image\//.test(r.mime)) body.innerHTML = '<img src="' + r.blobUrl + '" alt="' + ten + '">';
+    else if (r.mime === 'application/pdf') body.innerHTML = '<iframe src="' + r.blobUrl + '"></iframe>';
+    else body.innerHTML = '<p>' + ten + '</p>';
+    body.innerHTML += '<p style="margin-top:12px"><a class="btn s" href="' + r.blobUrl + '" download="' + ten + '">Tải về</a></p>';
+  });
+}
+function soNgayToi(s) { if (!s) return null; var d = new Date(String(s).slice(0, 10) + 'T00:00:00'); return Math.round((d - new Date()) / 864e5); }
+function pillTrangThai(t) {
+  var cls = {'Có khách':'ok','Trống':'warn','Đang sửa':'warn','Đang dọn':'','Chủ đang ở':''}[t];
+  return '<span class="pill ' + (cls || '') + '">' + esc(t) + '</span>';
+}
+function tenCan(ma) { var c = (DATA.can || []).filter(function (x) { return x.ma_can === ma; })[0]; return c ? c.du_an : ''; }
+
+/* ================================================================ ĐĂNG NHẬP */
+function buoc(id) {
+  ['buocMk', 'buocKichHoat', 'buocEmail', 'buocMa'].forEach(function (b) { $(b).classList.toggle('hidden', b !== id); });
+}
+function baoLogin(msg, loi) { $('loginMsg').textContent = msg || ''; $('loginMsg').className = 'msg' + (loi ? ' err' : ''); }
+function hienLogin(msg) {
+  $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+  buoc('buocMk'); baoLogin(msg, !!msg);
+  if (DEMO) baoLogin('Xem thử: SĐT bất kỳ, mật khẩu 123456. Mã kích hoạt 123456.');
+}
+function vaoApp(r) { luuPhien(r.phien); taiDuLieu(); }
+$('buocMk').onsubmit = function (e) {
+  e.preventDefault();
+  var sdt = $('sdt').value.trim(), mk = $('mk').value;
+  if (sdt.replace(/\D/g, '').length < 9 || !mk) return baoLogin('Nhập số điện thoại và mật khẩu.', true);
+  var b = $('btnDangNhap'); b.disabled = true; baoLogin('Đang đăng nhập…');
+  goi('dangNhapMatKhau', sdt, mk).then(function (r) {
+    b.disabled = false;
+    if (!r.ok) return baoLogin(r.thongBao, true);
+    vaoApp(r);
+  }).catch(function (er) { b.disabled = false; baoLogin(String(er && er.message || 'Có lỗi kết nối, vui lòng thử lại.'), true); });
+};
+$('buocKichHoat').onsubmit = function (e) {
+  e.preventDefault();
+  var sdt = $('khSdt').value.trim(), ma = $('khMa').value.trim(), mk = $('khMk').value;
+  if (sdt.replace(/\D/g, '').length < 9) return baoLogin('Nhập số điện thoại.', true);
+  if (!/^\d{6}$/.test(ma)) return baoLogin('Mã kích hoạt gồm 6 số.', true);
+  if (mk.length < 6) return baoLogin('Mật khẩu cần ít nhất 6 ký tự.', true);
+  if (mk !== $('khMk2').value) return baoLogin('Hai lần nhập mật khẩu chưa giống nhau.', true);
+  var b = $('btnKichHoat'); b.disabled = true; baoLogin('Đang xử lý…');
+  goi('kichHoatTaiKhoan', sdt, ma, mk).then(function (r) {
+    b.disabled = false;
+    if (!r.ok) return baoLogin(r.thongBao, true);
+    vaoApp(r);
+  }).catch(function (er) { b.disabled = false; baoLogin(String(er && er.message || 'Có lỗi kết nối, vui lòng thử lại.'), true); });
+};
+$('lnkKichHoat').onclick = function (e) { e.preventDefault(); $('khSdt').value = $('sdt').value; buoc('buocKichHoat'); baoLogin(''); };
+$('lnkEmail').onclick = function (e) { e.preventDefault(); buoc('buocEmail'); baoLogin(''); };
+document.querySelectorAll('.veMk').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); buoc('buocMk'); baoLogin(''); }; });
+$('btnGuiMa').onclick = function () {
+  var e = $('email').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(e)) { $('loginMsg').textContent = 'Vui lòng nhập email hợp lệ.'; $('loginMsg').className = 'msg err'; return; }
+  this.disabled = true;
+  var b = this;
+  goi('guiMaDangNhap', e).then(function (r) {
+    b.disabled = false;
+    $('loginMsg').textContent = r.thongBao; $('loginMsg').className = 'msg' + (r.ok ? '' : ' err');
+    if (r.ok) { buoc('buocMa'); $('ma').focus(); }
+  }).catch(function () { b.disabled = false; $('loginMsg').textContent = 'Có lỗi kết nối, vui lòng thử lại.'; });
+};
+$('btnXacNhan').onclick = function () {
+  var b = this; b.disabled = true;
+  goi('xacNhanMa', $('email').value.trim(), $('ma').value.trim()).then(function (r) {
+    b.disabled = false;
+    if (!r.ok) { $('loginMsg').textContent = r.thongBao; $('loginMsg').className = 'msg err'; return; }
+    luuPhien(r.phien); taiDuLieu();
+  }).catch(function () { b.disabled = false; });
+};
+$('ma').onkeydown = function (e) { if (e.key === 'Enter') $('btnXacNhan').click(); };
+$('email').onkeydown = function (e) { if (e.key === 'Enter') $('btnGuiMa').click(); };
+$('lnkDoiEmail').onclick = function (e) { e.preventDefault(); buoc('buocEmail'); baoLogin(''); };
+$('btnThoat').onclick = function () { goi('dangXuat', PHIEN); luuPhien(null); DATA = null; hienLogin(); };
+
+function taiDuLieu() {
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('main').innerHTML = '<div class="loading">Đang tải dữ liệu…</div>';
+  goi('layDuLieu', PHIEN).then(function (d) {
+    DATA = d; $('tenChu').textContent = d.chu.ho_ten; capNhatBadge(); ve();
+  }).catch(function (e) {
+    luuPhien(null);
+    hienLogin(String(e && e.message || e).indexOf('HET_PHIEN') >= 0 ? 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.' : 'Không tải được dữ liệu. Vui lòng thử lại.');
+  });
+}
+
+/* ================================================================ ĐIỀU HƯỚNG */
+document.querySelectorAll('#nav button').forEach(function (b) {
+  b.onclick = function () { chuyenTab(b.getAttribute('data-tab')); };
+});
+function chuyenTab(t) {
+  TAB = t;
+  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
+  ve(); window.scrollTo(0, 0);
+}
+function choDuyet() { return DATA.duyet_chi.filter(function (r) { return r.trang_thai === 'Chờ duyệt'; }); }
+function capNhatBadge() { var n = choDuyet().length; $('badge').textContent = n; $('badge').classList.toggle('hidden', !n); }
+function ve() { $('main').innerHTML = ({tongquan: veTongQuan, doisoat: veDoiSoat, duyetchi: veDuyetChi, nhatky: veNhatKy, hoso: veHoSo})[TAB](); ganSuKien(); }
+
+function cacThang() {
+  var s = {}; DATA.bao_cao.forEach(function (r) { s[r.thang] = 1; });
+  return Object.keys(s).sort().reverse();
+}
+
+/* ================================================================ 1. TỔNG QUAN */
+function veTongQuan() {
+  var thang = cacThang()[0], bc = DATA.bao_cao.filter(function (r) { return r.thang === thang; });
+  var nhan = bc.reduce(function (s, r) { return s + Number(r.chu_nhan || 0); }, 0);
+  var coKhach = DATA.can.filter(function (c) { return c.trang_thai === 'Có khách'; }).length;
+  var cd = choDuyet();
+  var h = '<h1>Xin chào, ' + esc(DATA.chu.ho_ten.replace(/\s*\(.*\)$/, '')) + '</h1>' +
+    '<p class="sub">Tình hình căn hộ của anh/chị hôm nay, ' + ngay(new Date().toISOString().slice(0, 10)) + '.</p>' +
+    '<div class="kpis">' +
+      '<div class="kpi"><div class="l">Căn đang có khách</div><div class="v">' + coKhach + ' / ' + DATA.can.length + '</div><div class="n">căn đang ủy thác</div></div>' +
+      (thang ? '<div class="kpi click" data-go="doisoat"><div class="l">Chủ nhận ' + tenThang(thang).toLowerCase() + '</div><div class="v">' + tien(nhan) + '</div><div class="n">sau chi hộ và phí quản lý · xem chi tiết ›</div></div>' : '') +
+      '<div class="kpi click ' + (cd.length ? 'alert' : '') + '" data-go="duyetchi"><div class="l">Khoản chờ anh/chị duyệt</div><div class="v">' + cd.length + '</div><div class="n">' +
+        (cd.length ? 'tổng ' + tien(cd.reduce(function (s, r) { return s + Number(r.so_tien_de_xuat || 0); }, 0)) + ' · bấm để duyệt ›' : 'không có khoản nào') + '</div></div>' +
+    '</div><h2>Căn hộ của tôi</h2><div class="units">';
+  DATA.can.forEach(function (c) {
+    var hd = c.hop_dong, img = c.link_anh_dai_dien ? ' data-anh="can_ho|' + esc(c.ma_can) + '|link_anh_dai_dien"' : '';
+    h += '<div class="unit"><div class="img"' + img + '><span class="pill">' + esc(c.trang_thai) + '</span><div class="code">' + esc(c.ma_can) + '</div></div>' +
+      '<div class="body"><div class="proj">' + esc(c.du_an) + '</div><div class="meta">Tòa ' + esc(c.toa) + ' · Tầng ' + esc(c.tang) + ' · ' + esc(c.dien_tich_m2) + ' m² · ' + esc(c.so_pn) + ' PN · ' + esc(c.noi_that) + '</div>';
+    if (hd) {
+      var con = soNgayToi(hd.ngay_ket_thuc);
+      h += '<div class="row"><span class="k">Giá thuê</span><span class="v">' + tien(hd.gia_thue) + '/tháng</span></div>' +
+        '<div class="row"><span class="k">Hợp đồng đến</span><span class="v">' + ngay(hd.ngay_ket_thuc) + (con != null && con <= 60 ? ' <span class="pill warn">còn ' + con + ' ngày</span>' : '') + '</span></div>' +
+        '<div class="row"><span class="k">Tiền thuê ' + tenThang(DATA.thang_nay).toLowerCase() + '</span><span class="v">' +
+          (c.thu_thang_nay ? '<span class="pill ok">Đã nhận</span>' : '<span class="pill">Chưa ghi nhận</span>') + '</span></div>' +
+        '<div class="row"><span class="k">Khai báo tạm trú</span><span class="v">' +
+          (hd.khai_bao_tam_tru ? '<span class="pill ok">Đã khai ' + ngay(hd.khai_bao_tam_tru).slice(0, 10) + '</span>' : '<span class="pill bad">Chưa có</span>') + '</span></div>' +
+        (hd.khach_quoc_tich ? '<div class="row"><span class="k">Khách thuê</span><span class="v">Quốc tịch ' + esc(hd.khach_quoc_tich) + '</span></div>' : '');
+    } else {
+      h += '<div class="row"><span class="k">Hợp đồng thuê</span><span class="v">Chưa có khách</span></div>';
+      var yc = DATA.duyet_chi.filter(function (r) { return r.ma_can === c.ma_can && r.trang_thai === 'Chờ duyệt'; });
+      if (yc.length) h += '<div class="row"><span class="k">Việc cần anh/chị</span><span class="v"><a href="#" data-go="duyetchi">Duyệt ' + yc.length + ' khoản ›</a></span></div>';
+    }
+    h += '</div></div>';
+  });
+  return h + '</div>';
+}
+
+/* ================================================================ 2. ĐỐI SOÁT */
+function veDoiSoat() {
+  var ds = cacThang();
+  if (!ds.length) return '<h1>Đối soát tháng</h1><div class="empty">Chưa có báo cáo tháng nào.</div>';
+  if (!THANG_CHON || ds.indexOf(THANG_CHON) < 0) THANG_CHON = ds[0];
+  var bc = DATA.bao_cao.filter(function (r) { return r.thang === THANG_CHON; });
+  var tong = {thuc_thu: 0, chi_ho: 0, phi_quan_ly: 0, vat_phi: 0, chu_nhan: 0, chu_thanh_toan_cong_ty: 0};
+  bc.forEach(function (r) { for (var k in tong) tong[k] += Number(r[k] || 0); });
+  var pdf = bc.filter(function (r) { return r.link_pdf; })[0], gui = bc.filter(function (r) { return r.ngay_gui_zalo; })[0];
+  var phi = Math.round(DATA.cai_dat.phi_quan_ly * 100), vat = Math.round(DATA.cai_dat.vat_phi * 100);
+  var h = '<h1>Đối soát tháng</h1><p class="sub">Mọi khoản chi hộ đều có chứng từ. Bấm "Xem" để mở ảnh hóa đơn.</p>' +
+    '<div class="bar"><select id="selThang">' + ds.map(function (t) { return '<option value="' + t + '"' + (t === THANG_CHON ? ' selected' : '') + '>' + tenThang(t) + '</option>'; }).join('') + '</select>' +
+    (pdf ? tep('bao_cao_thang', pdf.thang + '|' + pdf.ma_can, 'link_pdf', pdf.link_pdf, 'Xem báo cáo PDF').replace('<a ', '<a class="btn s" ') : '') +
+    (gui ? '<span class="pill ok">Đã gửi Zalo ' + ngay(gui.ngay_gui_zalo) + '</span>' : '') + '</div>' +
+    '<div class="formula"><div class="t">Công thức đối soát ' + tenThang(THANG_CHON).toLowerCase() + ' – tất cả các căn</div>' +
+      '<span>Thực thu <b>' + trieu(tong.thuc_thu) + '</b></span><span class="op">−</span>' +
+      '<span>Chi hộ <b>' + trieu(tong.chi_ho) + '</b></span><span class="op">−</span>' +
+      '<span>Phí ' + phi + '% <b>' + trieu(tong.phi_quan_ly) + '</b></span><span class="op">−</span>' +
+      '<span>VAT ' + vat + '% <b>' + trieu(tong.vat_phi) + '</b></span><span class="op">=</span>' +
+      '<span class="res">Anh/chị nhận <b>' + tien(tong.chu_nhan) + '</b></span></div>' +
+    '<div class="card"><table><tr><th>Căn</th><th class="num">Thực thu</th><th class="num">Chi hộ</th><th class="num">Phí quản lý</th><th class="num">VAT phí</th><th class="num">Chủ nhận</th></tr>';
+  bc.forEach(function (r) {
+    h += '<tr><td><b>' + esc(r.ma_can) + '</b><br><small style="color:var(--muted)">' + esc(tenCan(r.ma_can)) + '</small></td><td class="num">' + tien(r.thuc_thu) + '</td><td class="num">' + tien(r.chi_ho) +
+      '</td><td class="num">' + tien(r.phi_quan_ly) + '</td><td class="num">' + tien(r.vat_phi) + '</td><td class="num"><b>' + tien(r.chu_nhan) + '</b></td></tr>';
+  });
+  h += '<tr class="total"><td>Tổng</td><td class="num">' + tien(tong.thuc_thu) + '</td><td class="num">' + tien(tong.chi_ho) + '</td><td class="num">' + tien(tong.phi_quan_ly) +
+    '</td><td class="num">' + tien(tong.vat_phi) + '</td><td class="num">' + tien(tong.chu_nhan) + '</td></tr></table></div>' +
+    '<p class="note">Tiền thuê và tiền cọc khách chuyển thẳng vào tài khoản của anh/chị (' + esc(DATA.chu.ngan_hang) + ' ••••' + esc(DATA.chu.stk_4_so_cuoi) + '). ' +
+    'Số anh/chị thanh toán cho DanangLiving tháng này (chi hộ + phí + VAT): <b>' + tien(tong.chu_thanh_toan_cong_ty) + '</b>. Tháng căn trống không thu phí.</p>';
+  var gd = DATA.thu_chi.filter(function (r) { return r.thang === THANG_CHON; }).sort(function (a, b) { return a.ngay < b.ngay ? -1 : 1; });
+  h += '<h2>Chi tiết thu chi</h2>';
+  if (!gd.length) return h + '<div class="empty">Không có giao dịch trong tháng.</div>';
+  h += '<div class="card"><table><tr><th>Ngày</th><th>Căn</th><th>Loại</th><th>Nội dung</th><th class="num">Số tiền</th><th>Chứng từ</th></tr>';
+  gd.forEach(function (r) {
+    h += '<tr><td>' + ngay(r.ngay) + '</td><td>' + esc(r.ma_can) + '</td><td><span class="pill ' + (r.loai === 'Chi hộ' ? 'warn' : 'ok') + '">' + esc(r.loai) + '</span></td><td class="wrap-txt">' + esc(r.noi_dung) +
+      '</td><td class="num">' + (r.loai === 'Chi hộ' ? '−' : '') + tien(r.so_tien) + '</td><td>' + (tep('thu_chi', r.ma_gd, 'link_chung_tu', r.link_chung_tu, 'Xem') || (r.loai === 'Chi hộ' ? '<span class="pill">Đang cập nhật</span>' : '—')) + '</td></tr>';
+  });
+  return h + '</table></div>';
+}
+
+/* ================================================================ 3. DUYỆT CHI */
+function veDuyetChi() {
+  var nguong = tien(DATA.cai_dat.nguong_duyet);
+  var cd = choDuyet(), h = '<h1>Duyệt chi phí</h1><p class="sub">Theo hợp đồng: khoản dưới ' + nguong + ' DanangLiving làm ngay và báo sau; từ ' + nguong + ' cần anh/chị duyệt, kèm 2 báo giá.</p>';
+  if (!cd.length) h += '<div class="empty">Không có khoản nào đang chờ anh/chị duyệt.</div>';
+  cd.forEach(function (r) {
+    var bg1 = Number(r.bao_gia_1 || 0), bg2 = Number(r.bao_gia_2 || 0), best = bg2 && bg2 < bg1 ? 2 : 1;
+    h += '<div class="req"><div class="d" style="font-size:12px;color:var(--muted)">' + esc(r.ma_yc) + ' · ' + ngay(r.ngay_tao) + '</div>' +
+      '<h3>' + esc(r.noi_dung) + '</h3><div style="color:var(--muted);font-size:14px">' + esc(r.ma_can) + ' – ' + esc(tenCan(r.ma_can)) + '</div>' +
+      '<div class="quotes"><div class="quote' + (best === 1 ? ' best' : '') + '"><div class="l">Báo giá 1' + (best === 1 ? ' · thấp hơn' : '') + '</div><div class="v">' + tien(bg1) + '</div>' + tep('duyet_chi', r.ma_yc, 'link_bao_gia_1', r.link_bao_gia_1, 'Xem báo giá') + '</div>' +
+      '<div class="quote' + (best === 2 ? ' best' : '') + '"><div class="l">Báo giá 2' + (best === 2 ? ' · thấp hơn' : '') + '</div><div class="v">' + (bg2 ? tien(bg2) : '—') + '</div>' + tep('duyet_chi', r.ma_yc, 'link_bao_gia_2', r.link_bao_gia_2, 'Xem báo giá') + '</div></div>' +
+      '<div style="margin-bottom:6px">Đề xuất chi: <b>' + tien(r.so_tien_de_xuat) + '</b> ' + tep('duyet_chi', r.ma_yc, 'link_anh_hien_trang', r.link_anh_hien_trang, '· Ảnh hiện trạng') + '</div>' +
+      '<textarea id="gc_' + esc(r.ma_yc) + '" placeholder="Ghi chú cho DanangLiving (không bắt buộc)"></textarea>' +
+      '<div class="actions"><button class="btn g" data-duyet="' + esc(r.ma_yc) + '" data-ok="1">Duyệt</button><button class="btn r" data-duyet="' + esc(r.ma_yc) + '" data-ok="0">Từ chối</button></div></div>';
+  });
+  var ls = DATA.duyet_chi.filter(function (r) { return r.trang_thai !== 'Chờ duyệt'; }).sort(function (a, b) { return a.ngay_tao < b.ngay_tao ? 1 : -1; });
+  h += '<h2>Lịch sử</h2>';
+  if (!ls.length) return h + '<div class="empty">Chưa có.</div>';
+  h += '<div class="card"><table><tr><th>Ngày</th><th>Căn</th><th>Nội dung</th><th class="num">Số tiền</th><th>Kết quả</th></tr>';
+  ls.forEach(function (r) {
+    var cls = r.trang_thai === 'Từ chối' ? 'bad' : (r.trang_thai === 'Đã duyệt' ? 'ok' : '');
+    h += '<tr><td>' + ngay(r.ngay_tao).slice(0, 10) + '</td><td>' + esc(r.ma_can) + '</td><td class="wrap-txt">' + esc(r.noi_dung) + (r.ghi_chu_chu ? '<br><small style="color:var(--muted)">Ghi chú: ' + esc(r.ghi_chu_chu) + '</small>' : '') +
+      '</td><td class="num">' + tien(r.so_tien_de_xuat) + '</td><td><span class="pill ' + cls + '">' + esc(r.trang_thai) + '</span>' + (r.thoi_gian_duyet ? '<br><small style="color:var(--muted)">' + ngay(r.thoi_gian_duyet) + '</small>' : '') + '</td></tr>';
+  });
+  return h + '</table></div>';
+}
+
+/* ================================================================ 4. NHẬT KÝ */
+function veNhatKy() {
+  var ev = [];
+  DATA.cong_viec.forEach(function (r) {
+    ev.push({d: r.ngay, can: r.ma_can, loai: r.loai, t: r.mo_ta, tag: '<span class="pill">' + esc(r.loai) + '</span>',
+      links: tep('cong_viec', r.ma_cv, 'link_anh_truoc', r.link_anh_truoc, 'Ảnh trước') + tep('cong_viec', r.ma_cv, 'link_anh_sau', r.link_anh_sau, 'Ảnh sau') + tep('cong_viec', r.ma_cv, 'link_checklist', r.link_checklist, 'Checklist')});
+  });
+  DATA.su_co.forEach(function (r) {
+    var sla = (r.dat_2h ? '<span class="pill ' + (r.dat_2h === 'Đạt' ? 'ok' : 'bad') + '">Phản hồi ' + esc(r.gio_phan_hoi) + ' giờ</span> ' : '') +
+      (r.dat_48h ? '<span class="pill ' + (r.dat_48h === 'Đạt' ? 'ok' : 'warn') + '">Xử lý ' + esc(r.gio_xu_ly) + ' giờ</span>' : '<span class="pill warn">' + esc(r.trang_thai) + '</span>');
+    ev.push({d: r.thoi_gian_bao, can: r.ma_can, loai: 'Sự cố', t: r.mo_ta + (r.chi_phi ? ' · chi phí ' + tien(r.chi_phi) : ''),
+      tag: '<span class="pill bad">Sự cố</span> ' + sla, links: tep('su_co', r.ma_sc, 'link_anh', r.link_anh, 'Ảnh sự cố')});
+  });
+  ev = ev.filter(function (e) { return !CAN_LOC || e.can === CAN_LOC; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+  var h = '<h1>Nhật ký căn hộ</h1><p class="sub">Bàn giao, kiểm tra định kỳ 3 tháng/lần, dọn, sửa và sự cố – kèm ảnh. Cam kết: phản hồi sự cố trong 2 giờ, xử lý hư hỏng thông thường trong 48 giờ.</p>' +
+    '<div class="bar"><select id="selCan"><option value="">Tất cả căn</option>' + DATA.can.map(function (c) { return '<option value="' + esc(c.ma_can) + '"' + (c.ma_can === CAN_LOC ? ' selected' : '') + '>' + esc(c.ma_can) + ' – ' + esc(c.du_an) + '</option>'; }).join('') + '</select></div>';
+  if (!ev.length) return h + '<div class="empty">Chưa có hoạt động.</div>';
+  h += '<div class="tl">';
+  ev.forEach(function (e) {
+    h += '<div class="ev"><div class="d">' + ngay(e.d) + ' · ' + esc(e.can) + '</div><div class="t">' + esc(e.t) + '</div><div>' + e.tag + '</div>' +
+      (e.links ? '<div class="links" style="margin-top:6px">' + e.links.replace(/<\/a><a/g, '</a> <a') + '</div>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+
+/* ================================================================ 5. HỒ SƠ */
+function veHoSo() {
+  var h = '<h1>Hồ sơ & hợp đồng</h1><p class="sub">Tài liệu pháp lý và hóa đơn phí quản lý của anh/chị.</p>' +
+    '<div class="card"><table><tr><th>Tài liệu</th><th>Ngày</th><th></th></tr>' +
+    '<tr><td>Hợp đồng ủy quyền quản lý với DanangLiving</td><td>' + ngay(DATA.chu.ngay_hd_uy_quyen) + '</td><td>' + (tep('chu_nha', DATA.chu.ma_chu, 'link_hd_uy_quyen', DATA.chu.link_hd_uy_quyen, 'Mở') || '<span class="pill">Đang cập nhật</span>') + '</td></tr>';
+  DATA.hop_dong_thue.forEach(function (r) {
+    h += '<tr><td>Hợp đồng thuê ' + esc(r.ma_hd) + ' – ' + esc(r.ma_can) + '<br><small style="color:var(--muted)">' + tien(r.gia_thue) + '/tháng · cọc ' + tien(r.tien_coc) + ' · ' + esc(r.trang_thai) + '</small></td><td>' +
+      ngay(r.ngay_bat_dau) + ' → ' + ngay(r.ngay_ket_thuc) + '</td><td>' + (tep('hop_dong_thue', r.ma_hd, 'link_hd', r.link_hd, 'Mở') || '<span class="pill">Đang cập nhật</span>') + '</td></tr>';
+  });
+  h += '</table></div><h2>Hóa đơn phí quản lý</h2>';
+  var hd = {}; DATA.bao_cao.forEach(function (r) { if (r.link_hoa_don_phi && !hd[r.thang]) hd[r.thang] = r.thang + '|' + r.ma_can; });
+  var ks = Object.keys(hd).sort().reverse();
+  h += ks.length ? '<div class="card"><table>' + ks.map(function (t) { return '<tr><td>' + tenThang(t) + '</td><td>' + tep('bao_cao_thang', hd[t], 'link_hoa_don_phi', 'x', 'Xem hóa đơn') + '</td></tr>'; }).join('') + '</table></div>'
+    : '<div class="empty">Hóa đơn điện tử sẽ hiện ở đây sau khi công ty xuất.</div>';
+  h += '<h2>Tài khoản nhận tiền thuê</h2><div class="card"><table><tr><td>' + esc(DATA.chu.ngan_hang) + ' ••••' + esc(DATA.chu.stk_4_so_cuoi) +
+    '</td><td style="color:var(--muted);white-space:normal">Muốn đổi tài khoản nhận tiền, vui lòng liên hệ trực tiếp DanangLiving – không đổi qua cổng này.</td></tr></table></div>';
+  return h;
+}
+
+/* ================================================================ SỰ KIỆN */
+function ganSuKien() {
+  document.querySelectorAll('[data-tep]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); hienTep(a.getAttribute('data-tep')); }; });
+  document.querySelectorAll('[data-anh]').forEach(function (el) {
+    moTep(el.getAttribute('data-anh'), function (r) { if (r.ok && r.blobUrl && /^image\//.test(r.mime)) el.style.backgroundImage = 'url(' + r.blobUrl + ')'; });
+  });
+  document.querySelectorAll('[data-go]').forEach(function (el) { el.onclick = function (e) { e.preventDefault(); chuyenTab(el.getAttribute('data-go')); }; });
+  if ($('selThang')) $('selThang').onchange = function () { THANG_CHON = this.value; ve(); };
+  if ($('selCan')) $('selCan').onchange = function () { CAN_LOC = this.value; ve(); };
+  document.querySelectorAll('[data-duyet]').forEach(function (b) {
+    b.onclick = function () {
+      var ma = b.getAttribute('data-duyet'), ok = b.getAttribute('data-ok') === '1';
+      var yc = DATA.duyet_chi.filter(function (r) { return r.ma_yc === ma; })[0];
+      if (!confirm((ok ? 'DUYỆT' : 'TỪ CHỐI') + ' khoản ' + tien(yc.so_tien_de_xuat) + ' – ' + yc.noi_dung + '?')) return;
+      document.querySelectorAll('[data-duyet="' + ma + '"]').forEach(function (x) { x.disabled = true; });
+      goi('duyetChi', PHIEN, ma, ok, ($('gc_' + ma) || {}).value || '').then(function (r) {
+        if (!r.ok) alert(r.thongBao);
+        taiDuLieu();
+      }).catch(function () { alert('Có lỗi, vui lòng thử lại.'); taiDuLieu(); });
+    };
+  });
+}
+
+/* ================================================================ KHỞI ĐỘNG */
+$('modalX').onclick = function () { $('modal').classList.add('hidden'); };
+$('modal').onclick = function (e) { if (e.target === this) this.classList.add('hidden'); };
+function khoiDong() {
+  if (DEMO) { $('demoBar').classList.remove('hidden'); }
+  var p = docPhien();
+  if (p && !DEMO) { PHIEN = p; taiDuLieu(); return; }
+  if (!DEMO) {
+    var ma = new URLSearchParams(location.search).get('ma');
+    if (!ma) return hienLogin();
+    history.replaceState(null, '', location.pathname); // không để mã trên thanh địa chỉ
+    goi('dangNhapBangLink', ma).then(function (r) { if (r.ok) { luuPhien(r.phien); taiDuLieu(); } else hienLogin(r.thongBao); })
+      .catch(function () { hienLogin('Có lỗi kết nối, vui lòng thử lại.'); });
+  } else hienLogin();
+}
+
+/* ================================================================ DỮ LIỆU XEM THỬ (chỉ dùng khi mở file ngoài Google) */
+var DEMO_API = (function () {
+  var RATE = 0.10, VAT = 0.10;
+  var homNay = new Date(), thangNay = homNay.getFullYear() + '-' + String(homNay.getMonth() + 1).padStart(2, '0');
+  var thu_chi = [
+    ['GD-001', '2026-10-02', 'SC-A1205', 'Thu tiền thuê', 'Tiền thuê tháng 10/2026', 15000000, ''],
+    ['GD-002', '2026-10-14', 'SC-A1205', 'Chi hộ', 'Thay vòi sen phòng tắm (YC-001)', 850000, 'https://drive.google.com/'],
+    ['GD-004', '2026-10-22', 'SS-C1502', 'Chi hộ', 'Vệ sinh tổng khi tiếp nhận căn', 1200000, 'https://drive.google.com/'],
+    ['GD-005', '2026-11-02', 'SC-A1205', 'Thu tiền thuê', 'Tiền thuê tháng 11/2026', 15000000, ''],
+    ['GD-006', '2026-11-08', 'SC-A1205', 'Chi hộ', 'Vệ sinh 2 máy điều hòa', 600000, 'https://drive.google.com/'],
+    ['GD-009', '2026-12-02', 'SC-A1205', 'Thu tiền thuê', 'Tiền thuê tháng 12/2026', 15000000, '']
+  ].map(function (r) { return {ma_gd: r[0], ngay: r[1], ma_can: r[2], thang: r[1].slice(0, 7), loai: r[3], noi_dung: r[4], so_tien: r[5], link_chung_tu: r[6]}; });
+  var bao_cao = [];
+  ['2026-10', '2026-11'].forEach(function (t) {
+    ['SC-A1205', 'SS-C1502'].forEach(function (c) {
+      var sum = function (loai) { return thu_chi.filter(function (x) { return x.thang === t && x.ma_can === c && x.loai === loai; }).reduce(function (s, x) { return s + x.so_tien; }, 0); };
+      var tt = sum('Thu tiền thuê'), ch = sum('Chi hộ'), phi = Math.round(tt * RATE), vat = Math.round(phi * VAT);
+      bao_cao.push({thang: t, ma_can: c, thuc_thu: tt, chi_ho: ch, phi_quan_ly: phi, vat_phi: vat, chu_nhan: tt - ch - phi - vat,
+        chu_thanh_toan_cong_ty: ch + phi + vat, link_pdf: 'https://drive.google.com/', link_hoa_don_phi: '', ngay_gui_zalo: t === '2026-10' ? '2026-11-03' : '2026-12-03'});
+    });
+  });
+  var data = {
+    chu: {ho_ten: 'Trần Minh Anh (MẪU)', email: 'minhanh.demo@example.com', ngan_hang: 'Vietcombank', stk_4_so_cuoi: '1234', ngay_hd_uy_quyen: '2026-05-20', link_hd_uy_quyen: ''},
+    cai_dat: {phi_quan_ly: RATE, nguong_duyet: 2000000, vat_phi: VAT},
+    thang_nay: thangNay,
+    can: [
+      {ma_can: 'SC-A1205', du_an: 'Sun Cosmo Residence', toa: 'A', tang: 12, dien_tich_m2: 68, so_pn: 2, noi_that: 'Đầy đủ', loai_thue: 'Dài hạn', trang_thai: 'Có khách', link_anh_dai_dien: '',
+       hop_dong: {ma_hd: 'HDT-001', ngay_bat_dau: '2026-06-01', ngay_ket_thuc: '2027-05-31', gia_thue: 15000000, tien_coc: 30000000, ky_thanh_toan: 'Hằng tháng', link_hd: '', khach_quoc_tich: 'Việt Nam', khai_bao_tam_tru: '2026-06-01 15:00'},
+       thu_thang_nay: thu_chi.filter(function (x) { return x.thang === thangNay && x.ma_can === 'SC-A1205' && x.loai === 'Thu tiền thuê'; }).length ? 15000000 : 0},
+      {ma_can: 'SS-C1502', du_an: 'Sun Symphony Residence', toa: 'C', tang: 15, dien_tich_m2: 52, so_pn: 1, noi_that: 'Đầy đủ', loai_thue: 'Dài hạn', trang_thai: 'Đang sửa', link_anh_dai_dien: '', hop_dong: null, thu_thang_nay: 0}
+    ],
+    bao_cao: bao_cao,
+    thu_chi: thu_chi,
+    duyet_chi: [
+      {ma_yc: 'YC-001', ngay_tao: '2026-10-13 09:00', ma_can: 'SC-A1205', noi_dung: 'Thay vòi sen phòng tắm bị rò', bao_gia_1: 850000, so_tien_de_xuat: 850000, can_chu_duyet: 'Không', trang_thai: 'Tự duyệt (dưới ngưỡng)'},
+      {ma_yc: 'YC-003', ngay_tao: '2026-12-03 16:00', ma_can: 'SS-C1502', noi_dung: 'Sơn lại tường phòng khách bị ẩm mốc trước khi đón khách mới', bao_gia_1: 4500000, link_bao_gia_1: 'https://drive.google.com/',
+       bao_gia_2: 5200000, link_bao_gia_2: 'https://drive.google.com/', so_tien_de_xuat: 4500000, can_chu_duyet: 'Có', trang_thai: 'Chờ duyệt', link_anh_hien_trang: 'https://drive.google.com/'}
+    ],
+    cong_viec: [
+      {ma_cv: 'CV-001', ma_can: 'SC-A1205', loai: 'Bàn giao', ngay: '2026-06-01', mo_ta: 'Bàn giao cho khách, biên bản tài sản 42 hạng mục', trang_thai: 'Hoàn thành', link_checklist: 'https://drive.google.com/'},
+      {ma_cv: 'CV-002', ma_can: 'SC-A1205', loai: 'Kiểm tra định kỳ', ngay: '2026-09-02', mo_ta: 'Kiểm tra quý 3: tường, thiết bị, điều hòa – tốt', trang_thai: 'Hoàn thành', link_anh_sau: 'https://drive.google.com/', link_checklist: 'https://drive.google.com/'},
+      {ma_cv: 'CV-003', ma_can: 'SS-C1502', loai: 'Dọn', ngay: '2026-10-22', mo_ta: 'Vệ sinh tổng khi tiếp nhận căn', trang_thai: 'Hoàn thành', link_anh_truoc: 'https://drive.google.com/', link_anh_sau: 'https://drive.google.com/'},
+      {ma_cv: 'CV-005', ma_can: 'SC-A1205', loai: 'Kiểm tra định kỳ', ngay: '2026-12-02', mo_ta: 'Kiểm tra quý 4: phát hiện ron cửa ban công cần thay (dưới 2 triệu)', trang_thai: 'Hoàn thành', link_anh_sau: 'https://drive.google.com/', link_checklist: 'https://drive.google.com/'}
+    ],
+    su_co: [
+      {ma_sc: 'SC-001', ma_can: 'SC-A1205', thoi_gian_bao: '2026-10-12 19:10', mo_ta: 'Vòi sen rò nước', muc_do: 'Thường', link_anh: 'https://drive.google.com/', thoi_gian_phan_hoi: '2026-10-12 19:45',
+       thoi_gian_xong: '2026-10-14 11:00', gio_phan_hoi: 0.6, dat_2h: 'Đạt', gio_xu_ly: 39.8, dat_48h: 'Đạt', chi_phi: 850000, trang_thai: 'Đã xử lý'}
+    ],
+    hop_dong_thue: [{ma_hd: 'HDT-001', ma_can: 'SC-A1205', ngay_bat_dau: '2026-06-01', ngay_ket_thuc: '2027-05-31', gia_thue: 15000000, tien_coc: 30000000, trang_thai: 'Đang hiệu lực', link_hd: ''}]
+  };
+  return {
+    dangNhapMatKhau: function (s, m) { return m === '123456' ? {ok: true, phien: 'demo'} : {ok: false, thongBao: 'Sai mật khẩu (bản xem thử: 123456).'}; },
+    kichHoatTaiKhoan: function (s, ma) { return ma === '123456' ? {ok: true, phien: 'demo'} : {ok: false, thongBao: 'Mã kích hoạt không đúng (bản xem thử: 123456).'}; },
+    guiMaDangNhap: function () { return {ok: true, thongBao: 'Bản xem thử: mã là 123456.'}; },
+    xacNhanMa: function (e, m) { return m === '123456' ? {ok: true, phien: 'demo'} : {ok: false, thongBao: 'Mã không đúng (bản xem thử: 123456).'}; },
+    dangNhapBangLink: function () { return {ok: true, phien: 'demo'}; },
+    dangXuat: function () { return true; },
+    layTep: function (p, bang, ma, cot) {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="#ece3d3"/>' +
+        '<text x="400" y="240" font-family="Arial" font-size="30" fill="#1f2a44" text-anchor="middle">Ảnh mẫu</text>' +
+        '<text x="400" y="290" font-family="Arial" font-size="20" fill="#6b7385" text-anchor="middle">' + bang + ' · ' + ma + ' · ' + cot + '</text></svg>';
+      return {ok: true, ten: 'anh-mau.svg', mime: 'image/svg+xml', data: btoa(unescape(encodeURIComponent(svg)))};
+    },
+    layDuLieu: function () { return JSON.parse(JSON.stringify(data)); },
+    duyetChi: function (p, ma, ok, gc) {
+      var r = data.duyet_chi.filter(function (x) { return x.ma_yc === ma; })[0];
+      r.trang_thai = ok ? 'Đã duyệt' : 'Từ chối'; r.ghi_chu_chu = gc;
+      var d = new Date(); r.thoi_gian_duyet = d.toISOString().slice(0, 10) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      r.nguoi_duyet = data.chu.ho_ten; return {ok: true};
+    }
+  };
+})();
+
+khoiDong();
+</script>
+</body>
+</html>

@@ -9,9 +9,8 @@
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="nhan-vien/icon-192.png">
 <script>
-  // Cổng Chủ nhà (Apps Script). Link đăng nhập riêng của chủ (?ma=...) chuyển thẳng vào cổng.
-  var PORTAL_URL = 'https://script.google.com/macros/s/AKfycbxJPdtIWtl4HovZ_jhzaXvHHASVpoOmLqewzSX3JdgCZlier1NJ7vB36Bu8Ogop-OoU/exec';
-  if (/[?&]ma=/.test(location.search)) location.replace(PORTAL_URL + location.search);
+  // Link đăng nhập riêng của chủ (?ma=...) chuyển thẳng vào Cổng Chủ nhà.
+  if (/[?&]ma=/.test(location.search)) location.replace('chu-nha/' + location.search);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,7 +44,7 @@
   <p class="sub">Quản lý cho thuê căn hộ minh bạch tại Đà Nẵng</p>
   <h2>Bạn là…? · Who are you?</h2>
   <div class="list">
-    <a class="role" data-vai="chu" href="#"><span class="em">🏠</span><span><b>Chủ nhà</b><small>Theo dõi căn, đối soát tiền, duyệt chi</small></span><span class="go">›</span></a>
+    <a class="role" data-vai="chu" href="chu-nha/"><span class="em">🏠</span><span><b>Chủ nhà</b><small>Theo dõi căn, đối soát tiền, duyệt chi</small></span><span class="go">›</span></a>
     <a class="role" data-vai="khach" href="khach/"><span class="em">🔑</span><span><b>Khách thuê · Resident</b><small>Tiền thuê, báo sự cố · Rent, report issues</small></span><span class="go">›</span></a>
     <a class="role" data-vai="nv" href="nhan-vien/"><span class="em">🧰</span><span><b>Nhân viên vận hành</b><small>Sự cố, thu chi, công việc hằng ngày</small></span><span class="go">›</span></a>
     <a class="role" data-vai="ql" href="quan-ly/"><span class="em">📊</span><span><b>Quản lý</b><small>Toàn bộ căn, hợp đồng, tiền, báo cáo</small></span><span class="go">›</span></a>
@@ -53,7 +52,6 @@
   <footer>danangliving.com.vn</footer>
 </div>
 <script>
-  document.querySelector('[data-vai=chu]').href = PORTAL_URL;
   var cu = localStorage.getItem('dl_vai_tro');
   document.querySelectorAll('a.role').forEach(function (a) {
     if (a.dataset.vai === cu) { a.classList.add('last'); a.querySelector('small').insertAdjacentHTML('beforebegin', '<span class="lastnote">Lần trước bạn chọn · Last used</span>'); }
