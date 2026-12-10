@@ -1,7 +1,7 @@
 /* DanangLiving – App Quản lý
  * Trang tĩnh; dữ liệu đọc/ghi qua API Apps Script (cong-chu-nha/QuanLy.gs). Chỉ vai_tro = "Quản lý".
  */
-var API = 'https://script.google.com/macros/s/AKfycbxJPdtIWtl4HovZ_jhzaXvHHASVpoOmLqewzSX3JdgCZlier1NJ7vB36Bu8Ogop-OoU/exec';
+var API = 'https://danangliving-api.danangliving-vanhanh.workers.dev';
 var KHOA = 'dl_ql_phien';
 var S = { phien: localStorage.getItem(KHOA), d: null, tab: 'tong', nhom: 'chu', thang: null };
 var $ = function (s, el) { return (el || document).querySelector(s); };
@@ -240,17 +240,17 @@ function veBaoCao() {
   var nhom = {};
   bc.forEach(function (r) { (nhom[r.ma_chu] = nhom[r.ma_chu] || []).push(r); });
   var h = '<div class="chips">' + [d.thang_truoc, d.thang_nay].map(function (x) { return '<button data-bcthang="' + x + '"' + (x === t ? ' class="on"' : '') + '>Tháng ' + thangVN(x) + '</button>'; }).join('') + '</div>' +
-    '<div class="bar"><h1>Báo cáo tháng ' + thangVN(t) + '</h1><button class="btn sm" id="btnTaoBC" data-t="' + t + '">' + (bc.length ? 'Tạo lại PDF' : 'Tạo báo cáo + PDF') + '</button></div>' +
-    '<p class="sub">Hạn gửi chủ: trước ngày 5. Kiểm tra tab Tiền đã đủ thu chi rồi mới tạo PDF.</p>';
+    '<div class="bar"><h1>Báo cáo tháng ' + thangVN(t) + '</h1><button class="btn sm" id="btnTaoBC" data-t="' + t + '">' + (bc.length ? 'Cập nhật báo cáo' : 'Tạo báo cáo') + '</button></div>' +
+    '<p class="sub">Hạn gửi chủ: trước ngày 5. Kiểm tra tab Tiền đã đủ thu chi. Báo cáo luôn tính theo số liệu mới nhất; mở báo cáo → In / Lưu PDF để gửi chủ.</p>';
   var maChu = Object.keys(nhom);
-  if (!maChu.length) return h + '<p class="empty">Chưa có báo cáo tháng này. Bấm "Tạo báo cáo + PDF".</p>';
+  if (!maChu.length) return h + '<p class="empty">Chưa có báo cáo tháng này. Bấm "Tạo báo cáo".</p>';
   h += '<div class="grid">' + maChu.map(function (m) {
     var ds = nhom[m], chu = tim('chu_nha', 'ma_chu', m) || {};
     var tong = ds.reduce(function (s, r) { s.thu += Number(r.thuc_thu || 0); s.nhan += Number(r.chu_nhan || 0); s.ct += Number(r.chu_thanh_toan_cong_ty || 0); return s; }, { thu: 0, nhan: 0, ct: 0 });
     var pdf = ds.filter(function (r) { return r.link_pdf; })[0], gui = ds.filter(function (r) { return r.ngay_gui_zalo; })[0];
     return '<div class="card"><div class="l1"><span>' + esc(chu.ho_ten || m) + '</span>' + (gui ? '<span class="tag ok">Đã gửi ' + ngay(gui.ngay_gui_zalo).slice(0, 5) + '</span>' : '<span class="tag warn">Chưa gửi</span>') + '</div>' +
       '<div class="l2">' + ds.map(function (r) { return esc(r.ma_can); }).join(', ') + '<br>Thực thu ' + tien(tong.thu) + ' · Chủ nhận <b>' + tien(tong.nhan) + '</b><br>Chủ trả công ty (chi hộ + phí + VAT): ' + tien(tong.ct) + '</div>' +
-      '<div class="l3">' + (pdf ? '<a class="mini" href="' + link(pdf.link_pdf) + '" target="_blank" rel="noopener">Mở PDF</a>' : '<span>Chưa có PDF</span>') +
+      '<div class="l3">' + (pdf ? '<a class="mini" href="' + link(pdf.link_pdf) + '" target="_blank" rel="noopener">Mở báo cáo</a>' : '<span>Chưa có báo cáo</span>') +
       '<button class="mini" data-zalo="' + esc(m) + '" data-t="' + t + '">Chép tin Zalo</button>' +
       (gui ? '' : '<button class="mini go" data-dagui="' + esc(m) + '" data-t="' + t + '">Đánh dấu đã gửi</button>') + '</div></div>';
   }).join('') + '</div>';
@@ -300,15 +300,15 @@ function ganSuKien() {
       var nhan = ds.reduce(function (s, r) { return s + Number(r.chu_nhan || 0); }, 0), ct = ds.reduce(function (s, r) { return s + Number(r.chu_thanh_toan_cong_ty || 0); }, 0);
       chep('Kính gửi anh/chị ' + (chu.ho_ten || '') + ',\nDanangLiving gửi báo cáo đối soát tháng ' + thangVN(t) + ' (căn ' + ds.map(function (r) { return r.ma_can; }).join(', ') + ').\n' +
         '- Số anh/chị nhận: ' + tien(nhan) + '\n- Chi hộ + phí quản lý + VAT cần thanh toán cho công ty: ' + tien(ct) + '\n' +
-        'File PDF đính kèm. Xem chi tiết chứng từ trên Cổng Chủ nhà: https://vanhanh.danangliving.com.vn\nCảm ơn anh/chị đã tin tưởng DanangLiving.');
+        'Báo cáo chi tiết (file PDF đính kèm) và ảnh chứng từ xem trên Cổng Chủ nhà: https://vanhanh.danangliving.com.vn/chu-nha/\nCảm ơn anh/chị đã tin tưởng DanangLiving.');
     };
   });
   var tbc = $('#btnTaoBC');
   if (tbc) tbc.onclick = function () {
-    tbc.disabled = true; tbc.textContent = 'Đang tạo PDF… (vài chục giây)';
+    tbc.disabled = true; tbc.textContent = 'Đang tạo…';
     api('qlBaoCao', { thang: tbc.dataset.t }).then(function (r) {
       if (!r.ok) { tbc.disabled = false; tbc.textContent = 'Thử lại'; return toast(r.thongBao, true); }
-      toast('Đã tạo ' + r.pdf + ' file PDF ✓'); taiDuLieu(true);
+      toast('Đã tạo báo cáo cho ' + r.pdf + ' chủ ✓'); taiDuLieu(true);
     }).catch(function (e) { tbc.disabled = false; tbc.textContent = 'Thử lại'; toast(e.message, true); });
   };
 }
@@ -421,12 +421,12 @@ function veKhac() {
   var giaTri = {}; d.cai_dat_ds.forEach(function (r) { giaTri[r.ten] = r.gia_tri; });
   var o = function (k, nhan, goiY) { return '<label class="f"><span>' + nhan + '</span><input type="text" name="' + k + '" value="' + esc(giaTri[k] == null ? '' : giaTri[k]) + '" placeholder="' + esc(goiY || '') + '"></label>'; };
   var h = '<div class="bar"><h1>Cài đặt & công cụ</h1></div>';
-  h += '<section class="sec"><h3>Nhắc việc tự động</h3><div class="card" style="cursor:default"><div class="l1"><span>Email 7 giờ sáng mỗi ngày + nhắc báo cáo ngày 1</span>' +
+  h += '<section class="sec"><h3>Nhắc việc tự động</h3><div class="card" style="cursor:default"><div class="l1"><span>Email 7 giờ sáng mỗi ngày + tự tạo báo cáo ngày 1</span>' +
     (nhac.loi ? '<span class="tag warn">Chưa cấp quyền</span>' : (bat ? '<span class="tag ok">Đang bật</span>' : '<span class="tag bad">Đang tắt</span>')) + '</div>' +
     '<div class="l2">Gửi tới ' + esc(giaTri.email_quan_ly || '(chưa có email quản lý)') + ' khi có sự cố quá giờ, hợp đồng sắp hết, khách chưa khai báo, căn tới hạn kiểm tra…</div>' +
     '<div class="l3"><button class="mini go" id="btnNhac" data-bat="' + (bat ? '0' : '1') + '">' + (bat ? 'Tắt' : 'Bật') + '</button></div></div></section>';
   h += '<section class="sec"><h3>Cài đặt chung</h3><form id="fCaiDat" class="card" style="cursor:default">' +
-    o('ten_cong_ty', 'Tên công ty (hiện trên báo cáo PDF)') + o('phi_quan_ly', 'Phí quản lý (0.1 = 10%)', '0.1') + o('vat_phi', 'VAT trên phí (0.1 = 10%, 0.08 = 8%)', '0.1') +
+    o('ten_cong_ty', 'Tên công ty (hiện trên báo cáo tháng)') + o('phi_quan_ly', 'Phí quản lý (0.1 = 10%)', '0.1') + o('vat_phi', 'VAT trên phí (0.1 = 10%, 0.08 = 8%)', '0.1') +
     o('nguong_duyet', 'Ngưỡng chủ phải duyệt (đồng)', '2000000') + o('email_quan_ly', 'Email nhận nhắc việc & báo sự cố') + o('hotline', 'Hotline / Zalo hiện cho khách', '0905…') +
     '<button class="btn" type="submit">Lưu cài đặt</button></form></section>';
   h += '<section class="sec"><div class="bar"><h3 style="flex:1;margin:0">Hướng dẫn căn hộ cho khách (song ngữ)</h3><button class="btn sm" data-sua="huong_dan">+ Thêm mục</button></div><div class="grid">' +
@@ -435,8 +435,8 @@ function veKhac() {
         '<div class="l2" style="white-space:pre-line">' + esc(String(x.noi_dung_vi).slice(0, 140)) + '</div>' +
         '<div class="l3"><button class="mini" data-sua="huong_dan" data-dong="' + x._dong + '">Sửa</button><button class="mini" data-xoahd="' + x._dong + '">Xóa</button></div></div>';
     }).join('') + '</div></section>';
-  h += '<section class="sec"><h3>Dữ liệu gốc</h3><p class="sub">Mọi việc đã làm được trong app. Google Sheet chỉ là nơi lưu trữ – mở khi cần xem toàn bộ hoặc sao lưu.</p>' +
-    '<a class="mini" href="' + link(d.link_sheet) + '" target="_blank" rel="noopener">Mở Google Sheet</a></section>';
+  h += '<section class="sec"><h3>Dữ liệu gốc</h3><p class="sub">Mọi việc đã làm được trong app. Dữ liệu lưu trên Cloudflare D1. Tải về file Excel để xem toàn bộ hoặc sao lưu (nên tải mỗi tháng).</p>' +
+    '<a class="mini" href="' + link(d.link_sheet) + '" target="_blank" rel="noopener">⬇︎ Tải dữ liệu (Excel)</a></section>';
   h += '<div class="foot"><button class="link" id="btnThoat">Đăng xuất</button></div>';
   return h;
 }

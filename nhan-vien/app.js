@@ -1,7 +1,7 @@
 /* DanangLiving – App Nhân viên
  * Trang tĩnh; mọi dữ liệu đọc/ghi qua API Apps Script (cong-chu-nha/NhanVien.gs).
  */
-var API = 'https://script.google.com/macros/s/AKfycbxJPdtIWtl4HovZ_jhzaXvHHASVpoOmLqewzSX3JdgCZlier1NJ7vB36Bu8Ogop-OoU/exec';
+var API = 'https://danangliving-api.danangliving-vanhanh.workers.dev';
 var KHOA = 'dl_nv_phien';
 
 var S = { phien: localStorage.getItem(KHOA), d: null };

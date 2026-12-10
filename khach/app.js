@@ -1,7 +1,7 @@
 /* DanangLiving – App Khách thuê (song ngữ Việt – Anh)
  * Trang tĩnh; dữ liệu đọc/ghi qua API Apps Script (cong-chu-nha/KhachThue.gs).
  */
-var API = 'https://script.google.com/macros/s/AKfycbxJPdtIWtl4HovZ_jhzaXvHHASVpoOmLqewzSX3JdgCZlier1NJ7vB36Bu8Ogop-OoU/exec';
+var API = 'https://danangliving-api.danangliving-vanhanh.workers.dev';
 var KHOA = 'dl_kt_phien';
 var S = { phien: localStorage.getItem(KHOA), d: null, lang: localStorage.getItem('dl_kt_lang') || ((navigator.language || 'vi').slice(0, 2) === 'vi' ? 'vi' : 'en') };
 var $ = function (s, el) { return (el || document).querySelector(s); };

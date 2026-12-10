@@ -187,7 +187,7 @@
 
 <script>
 /* ================================================================ KẾT NỐI */
-var API = 'https://script.google.com/macros/s/AKfycbxJPdtIWtl4HovZ_jhzaXvHHASVpoOmLqewzSX3JdgCZlier1NJ7vB36Bu8Ogop-OoU/exec';
+var API = 'https://danangliving-api.danangliving-vanhanh.workers.dev';
 var DEMO = /[?&]demo=1/.test(location.search); // ?demo=1: bản xem thử với dữ liệu giả
 var PHIEN = null, DATA = null, TAB = 'tongquan', THANG_CHON = null, CAN_LOC = '';
 
@@ -233,7 +233,7 @@ function hienTep(khoa) {
   body.innerHTML = '<div class="loading">Đang mở tệp…</div>'; m.classList.remove('hidden');
   moTep(khoa, function (r) {
     if (!r.ok) { body.innerHTML = '<p class="msg err">' + esc(r.thongBao) + '</p>'; return; }
-    if (r.url) { body.innerHTML = '<p>Tệp nằm ở trang ngoài.</p><a class="btn p" target="_blank" rel="noopener" href="' + esc(r.url) + '">Mở tệp</a>'; return; }
+    if (r.url) { body.innerHTML = '<p>' + esc(r.ten || 'Tệp') + '</p><a class="btn p" target="_blank" rel="noopener" href="' + esc(r.url) + '">Mở</a>'; return; }
     var ten = esc(r.ten || 'tep');
     if (/^image\//.test(r.mime)) body.innerHTML = '<img src="' + r.blobUrl + '" alt="' + ten + '">';
     else if (r.mime === 'application/pdf') body.innerHTML = '<iframe src="' + r.blobUrl + '"></iframe>';
