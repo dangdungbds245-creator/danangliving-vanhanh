@@ -8,7 +8,7 @@
 <link rel="icon" href="logo.png">
 <script>
   // ĐƯỜNG LINK CỔNG CHỦ NHÀ (Apps Script). Dán link dạng https://script.google.com/macros/s/.../exec vào giữa hai dấu nháy.
-  var PORTAL_URL = '';
+  var PORTAL_URL = 'https://script.google.com/macros/s/AKfycbxJPdtIWtl4HovZ_jhzaXvHHASVpoOmLqewzSX3JdgCZlier1NJ7vB36Bu8Ogop-OoU/exec';
   if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(PORTAL_URL)) {
     location.replace(PORTAL_URL + location.search); // giữ ?ma=... của link đăng nhập riêng
   }
