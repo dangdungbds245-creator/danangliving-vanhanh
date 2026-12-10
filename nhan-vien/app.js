@@ -132,14 +132,14 @@ function veTrangChinh() {
       '</div><div class="l2">' + (s.muc_do === 'Khẩn cấp' ? '🚨 ' : '') + esc(s.mo_ta) + ' · ' + khoangGio(h) + ' trước</div></button>' };
   }).sort(function (a, b) { return (b.lop === 'bad') - (a.lop === 'bad'); });
 
-  var toi = d.toi.email;
+  var laToi = function (x) { return !x || x === d.toi.ten || x === d.toi.email; };
   var viec = d.viec.slice().sort(function (a, b) {
-    return ((b.nguoi_lam === toi) - (a.nguoi_lam === toi)) || String(a.ngay).localeCompare(String(b.ngay));
+    return (laToi(b.nguoi_lam) - laToi(a.nguoi_lam)) || String(a.ngay).localeCompare(String(b.ngay));
   }).map(function (v) {
     var tre = v.ngay && v.ngay.slice(0, 10) < homNay();
     return '<button class="card' + (tre ? ' warn' : '') + '" data-cv="' + esc(v.ma_cv) + '"><div class="l1"><span>' + esc(v.loai) + ' · ' + esc(v.ma_can) +
       '</span><span class="tag' + (v.trang_thai === 'Đang làm' ? ' ok' : '') + '">' + esc(v.trang_thai) + '</span></div><div class="l2">' +
-      esc(ngayVN(v.ngay)) + (v.nguoi_lam && v.nguoi_lam !== toi ? ' · ' + esc(v.nguoi_lam.split('@')[0]) : ' · việc của bạn') +
+      esc(ngayVN(v.ngay)) + (!laToi(v.nguoi_lam) ? ' · ' + esc(String(v.nguoi_lam).split('@')[0]) : ' · việc của bạn') +
       (v.mo_ta ? ' · ' + esc(v.mo_ta) : '') + '</div></button>';
   });
 
@@ -184,7 +184,7 @@ function veTrangChinh() {
     sec('Đề xuất chi', deXuat) +
     sec('Căn quá hạn kiểm tra', quaHan) +
     sec('Thu chi gần đây', thuChi) +
-    '<div class="foot"><button class="link" id="btnThoat">Đăng xuất (' + esc(d.toi.email) + ')</button></div>';
+    '<div class="foot"><button class="link" id="btnThoat">Đăng xuất (' + esc(d.toi.ten || d.toi.email) + ')</button></div>';
 
   app.querySelectorAll('[data-mo]').forEach(function (b) { b.onclick = function () { FORM[b.dataset.mo](); }; });
   app.querySelectorAll('[data-sc]').forEach(function (b) { b.onclick = function () { FORM.xuLySuCo(b.dataset.sc); }; });
@@ -202,6 +202,13 @@ var F = {
       S.d.can.map(function (c) {
         return '<option value="' + esc(c.ma_can) + '"' + (c.ma_can === chon ? ' selected' : '') + '>' + esc(c.ma_can + ' · ' + c.du_an + (c.toa ? ' · ' + c.toa + '-' + c.tang : '')) + '</option>';
       }).join('') + '</select></label>';
+  },
+  nguoi: function (chon) {
+    var ds = (S.d.nhan_vien || []).slice(), toi = S.d.toi.ten;
+    chon = chon || toi;
+    return '<label class="f"><span>Giao cho</span><select name="nguoi_lam">' + ds.map(function (t) {
+      return '<option value="' + esc(t) + '"' + (t === chon ? ' selected' : '') + '>' + esc(t) + (t === toi ? ' (bạn)' : '') + '</option>';
+    }).join('') + '</select></label>';
   },
   seg: function (ten, nhan, ds, chon) {
     return '<div class="f"><span>' + nhan + ' <i>*</i></span><div class="seg">' + ds.map(function (x) {
@@ -353,7 +360,7 @@ var FORM = {
     moSheet('Tạo việc',
       F.can(mac.ma_can) + F.seg('loai', 'Loại việc', ['Dọn', 'Sửa', 'Kiểm tra định kỳ', 'Bàn giao', 'Trả phòng'], mac.loai || 'Dọn') +
       F.ngay('ngay', 'Ngày làm', homNay()) +
-      F.chu('nguoi_lam', 'Giao cho (email)', false, 'Để trống = giao cho bạn') +
+      F.nguoi(mac.nguoi_lam) +
       F.chu('mo_ta', 'Ghi chú', false, 'Ví dụ: Dọn trước khi khách mới vào 14h', true) +
       F.anh('anh_truoc', 'Ảnh trước khi làm', false),
       { hanhDong: 'taoViec', kiemTra: function (d) { return canCo(d, 'ma_can', 'Chọn căn hộ.') || canCo(d, 'loai', 'Chọn loại việc.'); }, xong: function () { return 'Đã tạo việc ✓'; } },
