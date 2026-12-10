@@ -35,45 +35,74 @@ function api(hanhDong, extra) {
 }
 
 // ------------------------------------------------------------ đăng nhập
-function manDangNhap(email) {
+function manDangNhap(thongBao) {
   $('#btnLamMoi').hidden = true;
   app.innerHTML =
-    '<div class="login"><h1>Đăng nhập</h1><p class="sub">Dùng email đã được quản lý cấp quyền. Mã 6 số sẽ gửi về email này.</p>' +
-    '<form id="fEmail"><label class="f"><span>Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required value="' + esc(email || localStorage.getItem('dl_nv_email') || '') + '"></label>' +
-    '<button class="btn">Gửi mã đăng nhập</button><p class="err"></p></form>' +
-    '<form id="fMa" class="hidden"><label class="f"><span>Mã 6 số trong email</span><input type="tel" name="ma" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>' +
-    '<button class="btn">Đăng nhập</button><button type="button" class="btn ghost" id="btnDoiEmail">Đổi email</button><p class="err"></p></form></div>';
-  var fE = $('#fEmail'), fM = $('#fMa');
-  fE.onsubmit = function (e) {
-    e.preventDefault();
-    var em = fE.email.value.trim().toLowerCase();
-    if (!/^\S+@\S+\.\S+$/.test(em)) { $('.err', fE).textContent = 'Email chưa đúng.'; return; }
-    var b = $('button', fE); b.disabled = true; b.textContent = 'Đang gửi…'; $('.err', fE).textContent = '';
-    api('guiMa', { email: em }).then(function (r) {
-      b.disabled = false; b.textContent = 'Gửi mã đăng nhập';
-      if (!r.ok) { $('.err', fE).textContent = r.thongBao; return; }
-      localStorage.setItem('dl_nv_email', em);
-      fE.classList.add('hidden'); fM.classList.remove('hidden'); fM.ma.focus();
-      toast('Đã gửi mã tới ' + em + '. Xem cả mục Spam.');
-    });
+    '<div class="login">' +
+    '<form id="fMk" autocomplete="on"><h1>Đăng nhập</h1><p class="sub">Dùng số điện thoại đã đăng ký với quản lý.</p>' +
+    '<label class="f"><span>Số điện thoại</span><input type="tel" name="username" inputmode="tel" autocomplete="username" required></label>' +
+    '<label class="f"><span>Mật khẩu</span><input type="password" name="password" autocomplete="current-password" required></label>' +
+    '<button class="btn">Đăng nhập</button><p class="err"></p>' +
+    '<button type="button" class="btn ghost" data-buoc="fKh">Lần đầu / Quên mật khẩu</button>' +
+    '<div class="foot" style="margin:14px 0 0"><button type="button" class="link" data-buoc="fEmail">Đăng nhập bằng mã email</button></div></form>' +
+
+    '<form id="fKh" class="hidden" autocomplete="on"><h1>Đặt mật khẩu</h1><p class="sub">Nhập mã kích hoạt 6 số quản lý gửi qua Zalo, rồi tự đặt mật khẩu.</p>' +
+    '<label class="f"><span>Số điện thoại</span><input type="tel" name="username" inputmode="tel" autocomplete="username" required></label>' +
+    '<label class="f"><span>Mã kích hoạt</span><input type="tel" name="ma" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>' +
+    '<label class="f"><span>Mật khẩu mới (ít nhất 6 ký tự)</span><input type="password" name="password" autocomplete="new-password" required></label>' +
+    '<label class="f"><span>Nhập lại mật khẩu mới</span><input type="password" name="mk2" autocomplete="new-password" required></label>' +
+    '<button class="btn">Đặt mật khẩu và đăng nhập</button><p class="err"></p>' +
+    '<button type="button" class="btn ghost" data-buoc="fMk">‹ Quay lại</button></form>' +
+
+    '<form id="fEmail" class="hidden"><h1>Đăng nhập bằng email</h1><p class="sub">Mã 6 số sẽ gửi về email đã đăng ký.</p>' +
+    '<label class="f"><span>Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required value="' + esc(localStorage.getItem('dl_nv_email') || '') + '"></label>' +
+    '<button class="btn">Gửi mã</button><p class="err"></p><button type="button" class="btn ghost" data-buoc="fMk">‹ Quay lại</button></form>' +
+
+    '<form id="fMa" class="hidden"><h1>Nhập mã</h1><label class="f"><span>Mã 6 số trong email</span><input type="tel" name="ma" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>' +
+    '<button class="btn">Đăng nhập</button><p class="err"></p><button type="button" class="btn ghost" data-buoc="fEmail">‹ Đổi email</button></form></div>';
+
+  var hien = function (id) { ['fMk', 'fKh', 'fEmail', 'fMa'].forEach(function (x) { $('#' + x).classList.toggle('hidden', x !== id); }); app.querySelectorAll('.err').forEach(function (e) { e.textContent = ''; }); };
+  app.querySelectorAll('[data-buoc]').forEach(function (b) { b.onclick = function () {
+    if (b.dataset.buoc === 'fKh') $('#fKh').username.value = $('#fMk').username.value;
+    hien(b.dataset.buoc);
+  }; });
+  var vao = function (r) { S.phien = r.phien; localStorage.setItem(KHOA, r.phien); taiDuLieu(); };
+  var gui = function (f, hanhDong, du, sauOk) {
+    var b = $('button', f), err = $('.err', f), cu = b.textContent;
+    b.disabled = true; b.textContent = 'Đang xử lý…'; err.textContent = '';
+    api(hanhDong, du).then(function (r) {
+      b.disabled = false; b.textContent = cu;
+      if (!r.ok) { err.textContent = r.thongBao; return; }
+      sauOk(r);
+    }).catch(function (e) { b.disabled = false; b.textContent = cu; err.textContent = e.message; });
   };
-  $('#btnDoiEmail').onclick = function () { fM.classList.add('hidden'); fE.classList.remove('hidden'); };
-  fM.onsubmit = function (e) {
-    e.preventDefault();
-    var b = $('button', fM); b.disabled = true; b.textContent = 'Đang kiểm tra…'; $('.err', fM).textContent = '';
-    api('xacNhan', { email: localStorage.getItem('dl_nv_email'), ma: fM.ma.value.trim() }).then(function (r) {
-      b.disabled = false; b.textContent = 'Đăng nhập';
-      if (!r.ok) { $('.err', fM).textContent = r.thongBao; return; }
-      S.phien = r.phien; localStorage.setItem(KHOA, r.phien);
-      taiDuLieu();
-    });
+  if (thongBao) $('.err', $('#fMk')).textContent = thongBao;
+
+  $('#fMk').onsubmit = function (e) {
+    e.preventDefault(); var f = this;
+    gui(f, 'dangNhap', { sdt: f.username.value.trim(), mk: f.password.value }, vao);
+  };
+  $('#fKh').onsubmit = function (e) {
+    e.preventDefault(); var f = this, err = $('.err', f);
+    if (!/^\d{6}$/.test(f.ma.value.trim())) { err.textContent = 'Mã kích hoạt gồm 6 số.'; return; }
+    if (f.password.value.length < 6) { err.textContent = 'Mật khẩu cần ít nhất 6 ký tự.'; return; }
+    if (f.password.value !== f.mk2.value) { err.textContent = 'Hai lần nhập mật khẩu chưa giống nhau.'; return; }
+    gui(f, 'kichHoat', { sdt: f.username.value.trim(), ma: f.ma.value.trim(), mk: f.password.value }, vao);
+  };
+  $('#fEmail').onsubmit = function (e) {
+    e.preventDefault(); var f = this, em = f.email.value.trim().toLowerCase();
+    gui(f, 'guiMa', { email: em }, function () { localStorage.setItem('dl_nv_email', em); hien('fMa'); $('#fMa').ma.focus(); toast('Đã gửi mã tới ' + em + '. Xem cả mục Spam.'); });
+  };
+  $('#fMa').onsubmit = function (e) {
+    e.preventDefault(); var f = this;
+    gui(f, 'xacNhan', { email: localStorage.getItem('dl_nv_email'), ma: f.ma.value.trim() }, vao);
   };
 }
 
 function dangXuat(hetPhien) {
   if (!hetPhien && S.phien) api('dangXuat');
   S.phien = null; S.d = null; localStorage.removeItem(KHOA);
-  dongSheet(); manDangNhap();
+  dongSheet(); manDangNhap(hetPhien ? 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.' : '');
 }
 
 // ------------------------------------------------------------ trang chính
