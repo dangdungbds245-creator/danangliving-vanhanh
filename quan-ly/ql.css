@@ -27,3 +27,7 @@ main{max-width:920px;padding-bottom:96px}
 .code{font-size:34px;font-weight:700;letter-spacing:6px;text-align:center;background:#fff;border:1px dashed var(--brass);border-radius:14px;padding:12px;margin:8px 0}
 pre.msg{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:14px}
 .money input{font-weight:600}
+
+.vh{display:block;width:calc(100% + 32px);margin:-16px -16px 0;border:0;height:calc(100vh - 64px - 66px - env(safe-area-inset-bottom));background:var(--sand)}
+.set{display:grid;gap:0}
+.row-btn{display:flex;gap:8px;flex-wrap:wrap}

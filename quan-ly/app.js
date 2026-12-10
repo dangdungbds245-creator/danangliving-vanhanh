@@ -54,7 +54,13 @@ function manDangNhap(thongBao) {
     '<label class="f"><span>Số điện thoại</span><input type="tel" name="username" inputmode="tel" autocomplete="username" required></label>' +
     '<label class="f"><span>Mật khẩu</span><input type="password" name="password" autocomplete="current-password" required></label>' +
     '<button class="btn">Đăng nhập</button><p class="err"></p>' +
-    '<button type="button" class="btn ghost" data-buoc="fKh">Lần đầu / Quên mật khẩu</button></form>' +
+    '<button type="button" class="btn ghost" data-buoc="fKh">Lần đầu / Quên mật khẩu</button>' +
+    '<div class="foot" style="margin:14px 0 0"><button type="button" class="link" data-buoc="fEmail">Đăng nhập bằng mã gửi về email</button></div></form>' +
+    '<form id="fEmail" class="hidden"><h1>Đăng nhập bằng email</h1><p class="sub">Dùng email của anh trong danh sách nhân viên (vai trò Quản lý).</p>' +
+    '<label class="f"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>' +
+    '<button class="btn">Gửi mã</button><p class="err"></p><button type="button" class="btn ghost" data-buoc="fMk">‹ Quay lại</button></form>' +
+    '<form id="fMa" class="hidden"><h1>Nhập mã</h1><label class="f"><span>Mã 6 số trong email</span><input type="tel" name="ma" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>' +
+    '<button class="btn">Đăng nhập</button><p class="err"></p><button type="button" class="btn ghost" data-buoc="fEmail">‹ Đổi email</button></form>' +
     '<form id="fKh" class="hidden" autocomplete="on"><h1>Đặt mật khẩu</h1><p class="sub">Nhập mã kích hoạt 6 số (menu DanangLiving → Tạo mã kích hoạt trong Google Sheet).</p>' +
     '<label class="f"><span>Số điện thoại</span><input type="tel" name="username" inputmode="tel" autocomplete="username" required></label>' +
     '<label class="f"><span>Mã kích hoạt</span><input type="tel" name="ma" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>' +
@@ -62,17 +68,23 @@ function manDangNhap(thongBao) {
     '<label class="f"><span>Nhập lại mật khẩu mới</span><input type="password" name="mk2" autocomplete="new-password" required></label>' +
     '<button class="btn">Đặt mật khẩu và đăng nhập</button><p class="err"></p>' +
     '<button type="button" class="btn ghost" data-buoc="fMk">‹ Quay lại</button></form></div>';
-  var hien = function (id) { ['fMk', 'fKh'].forEach(function (x) { $('#' + x).classList.toggle('hidden', x !== id); }); };
+  var hien = function (id) { ['fMk', 'fKh', 'fEmail', 'fMa'].forEach(function (x) { $('#' + x).classList.toggle('hidden', x !== id); }); };
   app.querySelectorAll('[data-buoc]').forEach(function (b) { b.onclick = function () { $('#fKh').username.value = $('#fMk').username.value; hien(b.dataset.buoc); }; });
-  var gui = function (f, hanhDong, du) {
+  var gui = function (f, hanhDong, du, sauOk) {
     var b = $('button', f), err = $('.err', f), cu = b.textContent;
     b.disabled = true; b.textContent = 'Đang xử lý…'; err.textContent = '';
     api(hanhDong, du).then(function (r) {
       b.disabled = false; b.textContent = cu;
       if (!r.ok) { err.textContent = r.thongBao; return; }
-      S.phien = r.phien; localStorage.setItem(KHOA, r.phien); taiDuLieu();
+      if (sauOk) return sauOk(r);
+      S.phien = r.phien; localStorage.setItem(KHOA, r.phien); localStorage.setItem('dl_nv_phien', r.phien); taiDuLieu();
     }).catch(function (e) { b.disabled = false; b.textContent = cu; err.textContent = e.message; });
   };
+  $('#fEmail').onsubmit = function (e) {
+    e.preventDefault(); var f = this, em = f.email.value.trim().toLowerCase();
+    gui(f, 'guiMa', { email: em }, function () { S.email = em; hien('fMa'); toast('Đã gửi mã tới ' + em + '. Xem cả mục Spam.'); });
+  };
+  $('#fMa').onsubmit = function (e) { e.preventDefault(); gui(this, 'xacNhan', { email: S.email, ma: this.ma.value.trim() }); };
   if (thongBao) $('.err', $('#fMk')).textContent = thongBao;
   $('#fMk').onsubmit = function (e) { e.preventDefault(); gui(this, 'dangNhap', { sdt: this.username.value.trim(), mk: this.password.value }); };
   $('#fKh').onsubmit = function (e) {
@@ -85,6 +97,7 @@ function manDangNhap(thongBao) {
 }
 function dangXuat(hetPhien) {
   if (!hetPhien && S.phien) api('dangXuat').catch(function () {});
+  if (S.phien && localStorage.getItem('dl_nv_phien') === S.phien) localStorage.removeItem('dl_nv_phien');
   S.phien = null; S.d = null; localStorage.removeItem(KHOA); dongSheet();
   manDangNhap(hetPhien ? 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.' : '');
 }
@@ -105,7 +118,10 @@ document.querySelectorAll('#tabs button').forEach(function (b) {
 });
 function ve() {
   document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === S.tab); });
-  app.innerHTML = ({ tong: veTong, can: veCan, nguoi: veNguoi, tien: veTien, bc: veBaoCao })[S.tab]();
+  if (S.tab === 'vh') { localStorage.setItem('dl_nv_phien', S.phien); app.innerHTML = '<iframe class="vh" src="../nhan-vien/?nhung=1" title="Vận hành"></iframe>'; return; }
+  app.innerHTML = ({ tong: veTong, can: veCan, nguoi: veNguoi, tien: S.tienXem === 'bc' ? veBaoCao : veTien, khac: veKhac })[S.tab]();
+  if (S.tab === 'tien') app.insertAdjacentHTML('afterbegin', '<div class="chips">' + [['thu', '💰 Tiền thuê & thu chi'], ['bc', '📄 Báo cáo tháng']].map(function (x) {
+    return '<button data-tienxem="' + x[0] + '"' + ((S.tienXem || 'thu') === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>');
   ganSuKien();
 }
 
@@ -182,7 +198,8 @@ function veNguoi() {
     }
     return '<div class="card"><div class="l1"><span>' + esc(x.ho_ten) + '</span>' + the + '</div><div class="l2">' + (sdt ? esc(sdt) + ' · ' : '') + dong2 + '</div>' +
       '<div class="l3"><button class="mini" data-sua="' + bang + '" data-dong="' + x._dong + '">Sửa</button>' +
-      (sdt ? '<button class="mini go" data-ma="' + esc(sdt) + '">Mã kích hoạt</button>' : '<span>Chưa có SĐT để đăng nhập</span>') + '</div></div>';
+      (sdt ? '<button class="mini go" data-ma="' + esc(sdt) + '">Mã kích hoạt</button>' : '<span>Chưa có SĐT để đăng nhập</span>') +
+      (n === 'chu' ? '<button class="mini" data-link="' + esc(x.ma_chu) + '">' + (S.d.ma_truy_cap[x.ma_chu] ? '🔗 Link riêng' : 'Tạo link riêng') + '</button>' : '') + '</div></div>';
   }).join('') + '</div>';
   return h;
 }
@@ -207,7 +224,8 @@ function veTien() {
   var gd = d.thu_chi.filter(function (x) { return x.thang === t; }).sort(function (a, b) { return a.ngay < b.ngay ? 1 : -1; });
   h += '<section class="sec"><h3>Thu chi tháng ' + thangVN(t) + ' (' + gd.length + ')</h3>' + (gd.length ? '<div class="grid">' + gd.map(function (x) {
     return '<div class="card"><div class="l1"><span>' + esc(x.ma_can) + ' · ' + esc(x.loai) + '</span><span>' + tien(x.so_tien) + '</span></div><div class="l2">' + ngay(x.ngay) + ' · ' + esc(x.noi_dung) +
-      (x.link_chung_tu ? ' · <a href="' + esc(x.link_chung_tu) + '" target="_blank" rel="noopener">chứng từ</a>' : '') + '</div></div>';
+      (x.link_chung_tu ? ' · <a href="' + link(x.link_chung_tu) + '" target="_blank" rel="noopener">chứng từ</a>' : '') + ' · ' + esc(x.nguoi_ghi || '') + '</div>' +
+      '<div class="l3"><button class="mini" data-gd="' + esc(x.ma_gd) + '">Sửa / Hủy</button></div></div>';
   }).join('') + '</div>' : '<p class="empty">Chưa có.</p>') + '</section>';
   h += '<section class="sec"><h3>Đề xuất chi gần đây</h3>' + (d.duyet_chi.length ? '<div class="grid">' + d.duyet_chi.map(function (x) {
     return '<div class="card"><div class="l1"><span>' + esc(x.ma_can) + ' · ' + tien(x.so_tien_de_xuat) + '</span>' + tag(x.trang_thai) + '</div><div class="l2">' + esc(x.noi_dung) + (x.ghi_chu_chu ? '<br>Chủ: ' + esc(x.ghi_chu_chu) : '') + '</div></div>';
@@ -242,6 +260,25 @@ function veBaoCao() {
 // ------------------------------------------------------------ sự kiện chung
 function ganSuKien() {
   var b = $('#btnThoat'); if (b) b.onclick = function () { if (confirm('Đăng xuất?')) dangXuat(); };
+  app.querySelectorAll('[data-tienxem]').forEach(function (x) { x.onclick = function () { S.tienXem = x.dataset.tienxem; ve(); }; });
+  app.querySelectorAll('[data-link]').forEach(function (x) { x.onclick = function () { moLinkRieng(x.dataset.link); }; });
+  app.querySelectorAll('[data-gd]').forEach(function (x) { x.onclick = function () { moSuaThuChi(x.dataset.gd); }; });
+  app.querySelectorAll('[data-xoahd]').forEach(function (x) {
+    x.onclick = function () {
+      var r = tim('huong_dan', '_dong', x.dataset.xoahd); if (!confirm('Xóa mục "' + r.tieu_de_vi + '"?')) return;
+      api('qlXoaHuongDan', { d: { _dong: r._dong, _goc: r.tieu_de_vi } }).then(function (k) { if (!k.ok) return toast(k.thongBao, true); toast('Đã xóa'); taiDuLieu(true); });
+    };
+  });
+  var nh = $('#btnNhac'); if (nh) nh.onclick = function () {
+    nh.disabled = true;
+    api('qlNhac', { bat: nh.dataset.bat === '1' }).then(function (r) { nh.disabled = false; if (!r.ok) return toast(r.thongBao, true); toast('Đã cập nhật ✓'); taiDuLieu(true); });
+  };
+  var cd = $('#fCaiDat'); if (cd) cd.onsubmit = function (e) {
+    e.preventDefault(); var du = {}, b = $('button', cd);
+    cd.querySelectorAll('input').forEach(function (i) { du[i.name] = i.value; });
+    b.disabled = true;
+    api('qlCaiDat', { d: du }).then(function (r) { b.disabled = false; if (!r.ok) return toast(r.thongBao, true); toast('Đã lưu cài đặt ✓'); taiDuLieu(true); });
+  };
   app.querySelectorAll('[data-nhom]').forEach(function (x) { x.onclick = function () { S.nhom = x.dataset.nhom; ve(); }; });
   app.querySelectorAll('[data-thang]').forEach(function (x) { x.onclick = function () { S.thang = x.dataset.thang; ve(); }; });
   app.querySelectorAll('[data-bcthang]').forEach(function (x) { x.onclick = function () { S.bcThang = x.dataset.bcthang; ve(); }; });
@@ -299,6 +336,8 @@ var TRUONG = {
     ['ngay_ket_thuc', 'Ngày kết thúc', 1, 'date'], ['gia_thue', 'Giá thuê / tháng', 1, 'money'], ['tien_coc', 'Tiền cọc', 0, 'money'],
     ['ky_thanh_toan', 'Kỳ thanh toán', 1, ['Hằng tháng', 'Hằng quý', '6 tháng', 'Hằng năm']], ['ngay_nhan_phong', 'Ngày nhận phòng', 0, 'date'],
     ['trang_thai', 'Trạng thái', 1, ['Đang hiệu lực', 'Đã kết thúc', 'Đã hủy']], ['ghi_chu', 'Ghi chú', 0, 'area']] },
+  huong_dan: { ten: 'mục hướng dẫn', khoa: 'tieu_de_vi', ds: [['ma_can', 'Áp dụng cho căn (để trống = mọi căn)', 0, 'can'], ['tieu_de_vi', 'Tiêu đề (tiếng Việt)', 1], ['tieu_de_en', 'Title (English)'],
+    ['noi_dung_vi', 'Nội dung (tiếng Việt)', 1, 'area'], ['noi_dung_en', 'Content (English)', 0, 'area'], ['thu_tu', 'Thứ tự hiển thị', 0, 'so']] },
   nhan_vien: { ten: 'nhân viên', khoa: 'ho_ten', ds: [['ho_ten', 'Họ tên', 1], ['sdt', 'Số điện thoại (dùng để đăng nhập)', 1, 'tel'], ['email', 'Email', 0, 'email'],
     ['vai_tro', 'Vai trò', 1, ['Nhân viên', 'Quản lý']], ['dang_lam', 'Đang làm (Không = khóa tài khoản)', 1, ['Có', 'Không']], ['ghi_chu', 'Ghi chú', 0, 'area']] }
 };
@@ -374,6 +413,71 @@ function taoMa(sdt) {
     }).join('<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">');
     $('#sheetForm').querySelectorAll('[data-chep]').forEach(function (b) { b.onclick = function () { chep($('#tin' + b.dataset.chep).textContent); }; });
   }).catch(function (e) { $('#sheetForm').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+}
+
+// ------------------------------------------------------------ 6. KHÁC: cài đặt, hướng dẫn căn hộ, nhắc việc
+function veKhac() {
+  var d = S.d, nhac = d.nhac || {}, bat = nhac.sang && nhac.thang;
+  var giaTri = {}; d.cai_dat_ds.forEach(function (r) { giaTri[r.ten] = r.gia_tri; });
+  var o = function (k, nhan, goiY) { return '<label class="f"><span>' + nhan + '</span><input type="text" name="' + k + '" value="' + esc(giaTri[k] == null ? '' : giaTri[k]) + '" placeholder="' + esc(goiY || '') + '"></label>'; };
+  var h = '<div class="bar"><h1>Cài đặt & công cụ</h1></div>';
+  h += '<section class="sec"><h3>Nhắc việc tự động</h3><div class="card" style="cursor:default"><div class="l1"><span>Email 7 giờ sáng mỗi ngày + nhắc báo cáo ngày 1</span>' +
+    (nhac.loi ? '<span class="tag warn">Chưa cấp quyền</span>' : (bat ? '<span class="tag ok">Đang bật</span>' : '<span class="tag bad">Đang tắt</span>')) + '</div>' +
+    '<div class="l2">Gửi tới ' + esc(giaTri.email_quan_ly || '(chưa có email quản lý)') + ' khi có sự cố quá giờ, hợp đồng sắp hết, khách chưa khai báo, căn tới hạn kiểm tra…</div>' +
+    '<div class="l3"><button class="mini go" id="btnNhac" data-bat="' + (bat ? '0' : '1') + '">' + (bat ? 'Tắt' : 'Bật') + '</button></div></div></section>';
+  h += '<section class="sec"><h3>Cài đặt chung</h3><form id="fCaiDat" class="card" style="cursor:default">' +
+    o('ten_cong_ty', 'Tên công ty (hiện trên báo cáo PDF)') + o('phi_quan_ly', 'Phí quản lý (0.1 = 10%)', '0.1') + o('vat_phi', 'VAT trên phí (0.1 = 10%, 0.08 = 8%)', '0.1') +
+    o('nguong_duyet', 'Ngưỡng chủ phải duyệt (đồng)', '2000000') + o('email_quan_ly', 'Email nhận nhắc việc & báo sự cố') + o('hotline', 'Hotline / Zalo hiện cho khách', '0905…') +
+    '<button class="btn" type="submit">Lưu cài đặt</button></form></section>';
+  h += '<section class="sec"><div class="bar"><h3 style="flex:1;margin:0">Hướng dẫn căn hộ cho khách (song ngữ)</h3><button class="btn sm" data-sua="huong_dan">+ Thêm mục</button></div><div class="grid">' +
+    d.huong_dan.slice().sort(function (a, b) { return Number(a.thu_tu || 99) - Number(b.thu_tu || 99); }).map(function (x) {
+      return '<div class="card" style="cursor:default"><div class="l1"><span>' + esc(x.tieu_de_vi) + '</span><span class="tag">' + esc(x.ma_can || 'Mọi căn') + '</span></div>' +
+        '<div class="l2" style="white-space:pre-line">' + esc(String(x.noi_dung_vi).slice(0, 140)) + '</div>' +
+        '<div class="l3"><button class="mini" data-sua="huong_dan" data-dong="' + x._dong + '">Sửa</button><button class="mini" data-xoahd="' + x._dong + '">Xóa</button></div></div>';
+    }).join('') + '</div></section>';
+  h += '<section class="sec"><h3>Dữ liệu gốc</h3><p class="sub">Mọi việc đã làm được trong app. Google Sheet chỉ là nơi lưu trữ – mở khi cần xem toàn bộ hoặc sao lưu.</p>' +
+    '<a class="mini" href="' + link(d.link_sheet) + '" target="_blank" rel="noopener">Mở Google Sheet</a></section>';
+  h += '<div class="foot"><button class="link" id="btnThoat">Đăng xuất</button></div>';
+  return h;
+}
+
+function moLinkRieng(maChu) {
+  var chu = tim('chu_nha', 'ma_chu', maChu), ma = S.d.ma_truy_cap[maChu];
+  var ve2 = function (lk) {
+    moSheet('Link đăng nhập riêng', '<div class="info"><b>' + esc(chu.ho_ten) + '</b>Chủ bấm link là vào cổng, không cần mật khẩu. Ai có link đều vào được – chỉ gửi riêng cho chủ; nghi lộ thì tạo link mới (link cũ hết hiệu lực).</div>' +
+      (lk ? '<pre class="msg">' + esc(lk) + '</pre><button type="button" class="btn" id="btnChepLk">Chép link</button>' : '<p class="empty">Chưa có link.</p>') +
+      '<button type="button" class="btn ghost" id="btnTaoLk">' + (lk ? 'Tạo link mới' : 'Tạo link') + '</button>' +
+      (lk ? '<button type="button" class="btn ghost" id="btnThuHoi" style="color:var(--bad)">Thu hồi link</button>' : ''));
+    var c = $('#btnChepLk'); if (c) c.onclick = function () { chep(lk); };
+    var goi = function (thuHoi) {
+      api('qlLinkRieng', { ma_chu: maChu, thuHoi: thuHoi }).then(function (r) {
+        if (!r.ok) return toast(r.thongBao, true);
+        if (r.link) S.d.ma_truy_cap[maChu] = r.link.split('ma=')[1]; else delete S.d.ma_truy_cap[maChu];
+        toast(thuHoi ? 'Đã thu hồi' : 'Đã tạo link ✓'); ve(); ve2(r.link);
+      }).catch(function (e) { toast(e.message, true); });
+    };
+    $('#btnTaoLk').onclick = function () { goi(false); };
+    var th = $('#btnThuHoi'); if (th) th.onclick = function () { if (confirm('Thu hồi link? Chủ sẽ phải đăng nhập bằng mật khẩu.')) goi(true); };
+  };
+  ve2(ma ? 'https://vanhanh.danangliving.com.vn/chu-nha/?ma=' + ma : '');
+}
+
+function moSuaThuChi(maGd) {
+  var x = tim('thu_chi', 'ma_gd', maGd);
+  moSheet('Sửa giao dịch',
+    oNhap(['ma_can', 'Căn hộ', 1, 'can'], x.ma_can) + oNhap(['loai', 'Loại', 1, ['Thu tiền thuê', 'Chi hộ']], x.loai) +
+    oNhap(['noi_dung', 'Nội dung', 1], x.noi_dung) + oNhap(['so_tien', 'Số tiền', 1, 'money'], x.so_tien) +
+    '<p class="err"></p><button class="btn" type="submit">Lưu</button>' +
+    '<button type="button" class="btn ghost" id="btnHuyGd" style="color:var(--bad)">Hủy giao dịch này</button>');
+  var f = $('#sheetForm'), err = $('.err', f);
+  f.so_tien.oninput = function () { var n = soTu(f.so_tien.value); f.so_tien.value = n ? n.toLocaleString('vi-VN') : ''; };
+  var gui = function (du) {
+    du.ma_gd = maGd;
+    api('qlSuaThuChi', { d: du }).then(function (r) { if (!r.ok) { err.textContent = r.thongBao; return; } dongSheet(); toast('Đã lưu ✓'); taiDuLieu(true); })
+      .catch(function (e) { err.textContent = e.message; });
+  };
+  f.onsubmit = function (e) { e.preventDefault(); gui({ ma_can: f.ma_can.value, loai: f.loai.value, noi_dung: f.noi_dung.value.trim(), so_tien: soTu(f.so_tien.value) }); };
+  $('#btnHuyGd').onclick = function () { var l = prompt('Lý do hủy (số tiền về 0, vẫn giữ dòng để đối chiếu):'); if (l !== null) gui({ huy: true, ly_do: l }); };
 }
 
 // ------------------------------------------------------------ khởi động

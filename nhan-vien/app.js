@@ -7,6 +7,7 @@ var KHOA = 'dl_nv_phien';
 var S = { phien: localStorage.getItem(KHOA), d: null };
 var $ = function (s, el) { return (el || document).querySelector(s); };
 var app = $('#app');
+if (/[?&]nhung=1/.test(location.search)) { document.documentElement.classList.add('nhung'); $('.top').hidden = true; }
 
 // ------------------------------------------------------------ tiện ích
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
