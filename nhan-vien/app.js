@@ -120,7 +120,7 @@ function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, gui: function (cu, moi) { re
 function dangXuat(hetPhien, loiNhan) {
   if (!hetPhien && S.phien) api('dangXuat');
   if (loiNhan && S.phien) api('dangXuat').catch(function () {});
-  DL.ngungTuDangXuat();
+  DL.ngungTuDangXuat(); DL.anMenuDuoi();
   S.phien = null; S.d = null; DL.phien.xoa(KHOA);
   dongSheet(); manDangNhap(loiNhan || (hetPhien ? 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.' : ''));
 }
@@ -191,21 +191,32 @@ function veTrangChinh() {
       (list.length ? list.join('') : '<div class="empty">' + rong + '</div>') + '</section>';
   }
 
-  app.innerHTML =
-    '<h1>' + chao + ', ' + esc(d.toi.ten.split(' ').pop()) + '</h1><p class="sub">Hôm nay bạn cần làm gì?</p>' +
+  var nhung = html.classList.contains('nhung'), tab = nhung ? 'tatca' : (S.tab || 'nay');
+  var dau = '<h1>' + chao + ', ' + esc(d.toi.ten.split(' ').pop()) + '</h1><p class="sub">Hôm nay bạn cần làm gì?</p>' +
     '<div class="actions">' +
     '<button class="act red" data-mo="suCo"><span class="em">🚨</span><b>Báo sự cố</b><span>Hư hỏng, khách báo</span></button>' +
     '<button class="act" data-mo="thuChi"><span class="em">🧾</span><b>Ghi thu / chi</b><span>Tiền thuê, chi hộ</span></button>' +
     '<button class="act" data-mo="deXuat"><span class="em">💰</span><b>Đề xuất chi</b><span>Từ ' + tien(d.nguong_duyet).replace(' đ', '') + ' cần chủ duyệt</span></button>' +
     '<button class="act" data-mo="viec"><span class="em">🧹</span><b>Tạo việc</b><span>Dọn, sửa, kiểm tra</span></button>' +
-    '</div>' +
-    sec('Khai báo tạm trú (12 giờ)', khaiBao) +
-    sec('Sự cố đang mở', suCo.map(function (x) { return x.html; }), 'Không có sự cố nào. 👍') +
-    sec('Việc chưa xong', viec, 'Không còn việc nào.') +
-    sec('Đề xuất chi', deXuat) +
-    sec('Căn quá hạn kiểm tra', quaHan) +
-    sec('Thu chi gần đây', thuChi) +
-    '<div class="foot"><button class="link" id="btnDoiMk">⚙︎ Cài đặt tài khoản</button> · <button class="link" id="btnThoat">Đăng xuất (' + esc(d.toi.ten || d.toi.email) + ')</button></div>';
+    '</div>';
+  var ttSuCo = sec('Sự cố đang mở', suCo.map(function (x) { return x.html; }), 'Không có sự cố nào. 👍');
+  var trang = {
+    tatca: dau + sec('Khai báo tạm trú (12 giờ)', khaiBao) + ttSuCo + sec('Việc chưa xong', viec, 'Không còn việc nào.') +
+      sec('Đề xuất chi', deXuat) + sec('Căn quá hạn kiểm tra', quaHan) + sec('Thu chi gần đây', thuChi),
+    nay: dau + sec('Khai báo tạm trú (12 giờ)', khaiBao) + ttSuCo,
+    suco: '<h1>Sự cố</h1>' + '<button class="btn" data-mo="suCo" style="margin:0 0 16px">🚨 Báo sự cố mới</button>' + ttSuCo,
+    viec: '<h1>Công việc</h1>' + '<button class="btn" data-mo="viec" style="margin:0 0 16px">🧹 Tạo việc mới</button>' +
+      sec('Việc chưa xong', viec, 'Không còn việc nào.') + sec('Căn quá hạn kiểm tra', quaHan) + sec('Khai báo tạm trú (12 giờ)', khaiBao),
+    tien: '<h1>Thu chi</h1><div class="actions">' +
+      '<button class="act" data-mo="thuChi"><span class="em">🧾</span><b>Ghi thu / chi</b><span>Tiền thuê, chi hộ</span></button>' +
+      '<button class="act" data-mo="deXuat"><span class="em">💰</span><b>Đề xuất chi</b><span>Từ ' + tien(d.nguong_duyet).replace(' đ', '') + ' cần chủ duyệt</span></button></div>' +
+      sec('Đề xuất chi', deXuat, 'Không có đề xuất nào đang chờ.') + sec('Thu chi gần đây', thuChi, 'Chưa có thu chi.'),
+    caidat: '<h1>Cài đặt</h1><p class="sub">' + esc(d.toi.ten || d.toi.email) + ' · giao diện, cỡ chữ, Face ID / vân tay và mật khẩu.</p><div id="cdThan"></div>'
+  };
+  app.innerHTML = trang[tab];
+  if (!nhung) DL.menuDuoi([['nay', '🏠', 'Hôm nay', khaiBao.length || ''], ['suco', '🚨', 'Sự cố', suCo.length || ''], ['viec', '🧹', 'Công việc', viec.length || ''],
+    ['tien', '💰', 'Thu chi'], ['caidat', '⚙️', 'Cài đặt']], tab, function (t) { S.tab = t; veTrangChinh(); });
+  if (tab === 'caidat') DL.veCaiDat($('#cdThan'), { app: 'nv', phien: S.phien, doiMk: function () { moDoiMk(false); }, dangXuat: function () { if (confirm('Đăng xuất khỏi app?')) dangXuat(); } });
 
   app.querySelectorAll('[data-mo]').forEach(function (b) { b.onclick = function () { FORM[b.dataset.mo](); }; });
   app.querySelectorAll('[data-sc]').forEach(function (b) { b.onclick = function () { FORM.xuLySuCo(b.dataset.sc); }; });
@@ -213,8 +224,6 @@ function veTrangChinh() {
   app.querySelectorAll('[data-kb]').forEach(function (b) { b.onclick = function () { FORM.khaiBao(b.dataset.kb); }; });
   app.querySelectorAll('[data-yc]').forEach(function (b) { b.onclick = function () { FORM.xemDeXuat(b.dataset.yc); }; });
   app.querySelectorAll('[data-kt]').forEach(function (b) { b.onclick = function () { FORM.viec({ ma_can: b.dataset.kt, loai: 'Kiểm tra định kỳ' }); }; });
-  $('#btnThoat').onclick = function () { if (confirm('Đăng xuất khỏi app?')) dangXuat(); };
-  $('#btnDoiMk').onclick = function () { DL.moCaiDat({ app: 'nv', phien: S.phien, doiMk: function () { moDoiMk(false); } }); };
 }
 
 // ------------------------------------------------------------ các ô nhập

@@ -102,7 +102,10 @@
   .ev .links a{font-size:13px;margin-right:12px}
   .empty{color:var(--muted);text-align:center;padding:30px;background:var(--white);border:1px dashed var(--line);border-radius:var(--r)}
   /* đăng nhập – cùng kiểu với các app khác */
-  .lg-top{position:sticky;top:0;background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+  .lg-top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+  .app-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .app-top .who{font-size:13px;opacity:.85;text-align:right}
+  #main{padding-top:20px}
   .lg-brand{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none}
   .lg-brand img{width:34px;height:34px;border-radius:9px}
   .lg-brand b{display:block;font-size:16px;letter-spacing:.2px}
@@ -166,20 +169,9 @@
 
 <!-- ỨNG DỤNG -->
 <div id="app" class="hidden">
-  <header>
-    <div class="wrap">
-      <div class="top">
-        <div class="brand">Danang<span>Living</span></div>
-        <div class="who"><span id="tenChu"></span><button id="btnDoiMk">⚙︎ Cài đặt</button><button id="btnThoat">Đăng xuất</button></div>
-      </div>
-      <nav id="nav">
-        <button data-tab="tongquan" class="on">Tổng quan</button>
-        <button data-tab="doisoat">Đối soát tháng</button>
-        <button data-tab="duyetchi">Duyệt chi<span id="badge" class="badge hidden"></span></button>
-        <button data-tab="nhatky">Nhật ký căn</button>
-        <button data-tab="hoso">Hồ sơ</button>
-      </nav>
-    </div>
+  <header class="lg-top app-top">
+    <a class="lg-brand" href="../" title="Chọn vai trò khác"><img src="../nhan-vien/icon-192.png" alt=""><div><b>DanangLiving</b><small>Chủ nhà</small></div></a>
+    <span class="who" id="tenChu"></span>
   </header>
   <main class="wrap" id="main"><div class="loading">Đang tải dữ liệu…</div></main>
   <div id="modal" class="modal hidden"><div class="box"><button class="x" id="modalX" aria-label="Đóng">×</button><div id="modalBody"></div></div></div>
@@ -256,14 +248,13 @@ function buoc(id) {
 function baoLogin(msg, loi) { $('loginMsg').textContent = msg || ''; $('loginMsg').className = 'msg' + (loi ? ' err' : ''); }
 function hienLogin(msg) {
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
-  DL.ngungTuDangXuat();
+  DL.ngungTuDangXuat(); DL.anMenuDuoi();
   buoc('buocMk'); baoLogin(msg, !!msg);
   if (!DEMO && !document.querySelector('#buocMk .dl-sinh')) DL.nutSinhTrac($('btnDangNhap'), { app: 'chu', lop: 'lg-btn ghost', vao: vaoApp, loi: function (m) { baoLogin(m, true); } });
   if (DEMO) baoLogin('Xem thử: SĐT bất kỳ, mật khẩu 123456.');
 }
 function vaoApp(r) { luuPhien(r.phien); taiDuLieu(); if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900); }
 function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, gui: function (cu, moi) { return goi('doiMatKhau', PHIEN, cu, moi); } }); }
-$('btnDoiMk').onclick = function () { if (DEMO) return moDoiMk(false); DL.moCaiDat({ app: 'chu', phien: PHIEN, doiMk: function () { moDoiMk(false); } }); };
 $('buocMk').onsubmit = function (e) {
   e.preventDefault();
   var sdt = $('sdt').value.trim(), mk = $('mk').value;
@@ -299,7 +290,7 @@ $('btnXacNhan').onclick = function () {
 $('ma').onkeydown = function (e) { if (e.key === 'Enter') $('btnXacNhan').click(); };
 $('email').onkeydown = function (e) { if (e.key === 'Enter') $('btnGuiMa').click(); };
 $('lnkDoiEmail').onclick = function (e) { e.preventDefault(); buoc('buocEmail'); baoLogin(''); };
-$('btnThoat').onclick = function () { goi('dangXuat', PHIEN); luuPhien(null); DATA = null; hienLogin(); };
+function dangXuatChu() { if (!confirm('Đăng xuất khỏi Cổng Chủ nhà?')) return; goi('dangXuat', PHIEN); luuPhien(null); DATA = null; hienLogin(); }
 
 function taiDuLieu() {
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
@@ -314,17 +305,22 @@ function taiDuLieu() {
 }
 
 /* ================================================================ ĐIỀU HƯỚNG */
-document.querySelectorAll('#nav button').forEach(function (b) {
-  b.onclick = function () { chuyenTab(b.getAttribute('data-tab')); };
-});
-function chuyenTab(t) {
-  TAB = t;
-  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
-  ve(); window.scrollTo(0, 0);
+/* Menu dưới – cùng kiểu với App Quản lý / Nhân viên / Khách thuê */
+function veMenu() {
+  DL.menuDuoi([['tongquan', '🏠', 'Tổng quan'], ['doisoat', '📊', 'Đối soát'], ['duyetchi', '✅', 'Duyệt chi', choDuyet().length || ''],
+    ['nhatky', '📷', 'Nhật ký'], ['hoso', '📁', 'Hồ sơ'], ['caidat', '⚙️', 'Cài đặt']], TAB, chuyenTab);
 }
+function chuyenTab(t) { TAB = t; veMenu(); ve(); window.scrollTo(0, 0); }
+function veCaiDat() { return '<h1>Cài đặt</h1><p class="sub">Giao diện, cỡ chữ, Face ID / vân tay và mật khẩu.</p><div id="cdThan"></div>'; }
 function choDuyet() { return DATA.duyet_chi.filter(function (r) { return r.trang_thai === 'Chờ duyệt'; }); }
-function capNhatBadge() { var n = choDuyet().length; $('badge').textContent = n; $('badge').classList.toggle('hidden', !n); }
-function ve() { $('main').innerHTML = ({tongquan: veTongQuan, doisoat: veDoiSoat, duyetchi: veDuyetChi, nhatky: veNhatKy, hoso: veHoSo})[TAB](); ganSuKien(); }
+function capNhatBadge() { veMenu(); }
+function ve() {
+  $('main').innerHTML = ({tongquan: veTongQuan, doisoat: veDoiSoat, duyetchi: veDuyetChi, nhatky: veNhatKy, hoso: veHoSo, caidat: veCaiDat})[TAB](); ganSuKien();
+  if (TAB === 'caidat') {
+    if (DEMO) { $('cdThan').innerHTML = '<p class="empty">Bản xem thử: không có cài đặt tài khoản.</p>'; return; }
+    DL.veCaiDat($('cdThan'), { app: 'chu', phien: PHIEN, doiMk: function () { moDoiMk(false); }, dangXuat: dangXuatChu });
+  }
+}
 
 function cacThang() {
   var s = {}; DATA.bao_cao.forEach(function (r) { s[r.thang] = 1; });

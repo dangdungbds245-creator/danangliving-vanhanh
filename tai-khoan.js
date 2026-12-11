@@ -42,18 +42,27 @@
     '@media(min-width:640px){.dltk .h{border-radius:20px}}' +
     '.dltk .dau{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.dltk .dau b{font-size:20px}' +
     '.dltk .x{border:0;background:none;font-size:28px;line-height:1;color:var(--muted,#6b7385);cursor:pointer;padding:0 4px}' +
-    '.dltk .o{background:var(--white,#fff);border:1px solid var(--line,#e4ddd0);border-radius:16px;padding:14px;margin-bottom:12px}' +
-    '.dltk .o h4{margin:0 0 4px;font-size:16px}.dltk .o p{margin:0 0 10px;color:var(--muted,#6b7385);font-size:13.5px;line-height:1.45}' +
-    '.dltk .chon{display:flex;gap:6px;flex-wrap:wrap}.dltk .chon button{flex:1;min-width:70px;border:1px solid var(--line,#e4ddd0);background:var(--sand,#f6f1e8);color:var(--ink,#1f2a44);border-radius:12px;padding:10px 6px;font:inherit;font-weight:600;cursor:pointer}' +
-    '.dltk .chon button.on{background:var(--navy,#1f2a44);border-color:var(--navy,#1f2a44);color:#fff}' +
-    '.dltk .tb{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line,#e4ddd0);padding:10px 0}.dltk .tb:first-of-type{border-top:0}' +
-    '.dltk .tb div{flex:1;font-size:14px}.dltk .tb small{display:block;color:var(--muted,#6b7385);font-size:12.5px}' +
-    '.dltk .nho{border:1px solid var(--line,#e4ddd0);background:var(--white,#fff);color:var(--bad,#b23b3b);border-radius:10px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}' +
-    '.dltk .lon{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:700;background:var(--navy,#1f2a44);color:#fff;cursor:pointer;margin-top:8px}' +
-    '.dltk .lon.phu{background:transparent;color:var(--ink,#1f2a44);border:1px solid var(--line,#e4ddd0)}.dltk .lon[disabled]{opacity:.6}' +
-    '.dltk .loi{color:var(--bad,#b23b3b);font-size:14px;margin:8px 0 0;min-height:0}.dltk .ok{color:var(--ok,#2f7d5b)}' +
+    '.dlcd .o{background:var(--white,#fff);border:1px solid var(--line,#e4ddd0);border-radius:16px;padding:14px;margin-bottom:12px}' +
+    '.dlcd .o h4{margin:0 0 4px;font-size:16px}.dlcd .o p{margin:0 0 10px;color:var(--muted,#6b7385);font-size:13.5px;line-height:1.45}' +
+    '.dlcd .chon{display:flex;gap:6px;flex-wrap:wrap}.dlcd .chon button{flex:1;min-width:70px;border:1px solid var(--line,#e4ddd0);background:var(--sand,#f6f1e8);color:var(--ink,#1f2a44);border-radius:12px;padding:10px 6px;font:inherit;font-weight:600;cursor:pointer}' +
+    '.dlcd .chon button.on{background:var(--navy,#1f2a44);border-color:var(--navy,#1f2a44);color:#fff}' +
+    '.dlcd .tb{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line,#e4ddd0);padding:10px 0}.dlcd .tb:first-of-type{border-top:0}' +
+    '.dlcd .tb div{flex:1;font-size:14px}.dlcd .tb small{display:block;color:var(--muted,#6b7385);font-size:12.5px}' +
+    '.dlcd .nho{border:1px solid var(--line,#e4ddd0);background:var(--white,#fff);color:var(--bad,#b23b3b);border-radius:10px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}' +
+    '.dlcd .lon{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:700;background:var(--navy,#1f2a44);color:#fff;cursor:pointer;margin-top:8px}' +
+    '.dlcd .lon.phu{background:transparent;color:var(--ink,#1f2a44);border:1px solid var(--line,#e4ddd0)}.dlcd .lon[disabled]{opacity:.6}' +
+    '.dlcd .loi{color:var(--bad,#b23b3b);font-size:14px;margin:8px 0 0;min-height:0}.dlcd .ok{color:var(--ok,#2f7d5b)}' +
     '.dl-sinh{display:flex!important;align-items:center;justify-content:center;gap:8px}' +
-    'html[data-gd=toi] .dltk .chon button.on,html[data-gd=toi] .chips button.on,html[data-gd=toi] .tabs button.on{background:#a8834a;border-color:#a8834a;color:#fff}';
+    '.dlcd .lon.thoat{background:transparent;color:var(--bad,#b23b3b);border:1px solid var(--line,#e4ddd0)}' +
+    // menu dưới dùng chung cho cả 4 app
+    'body.co-tabs main,body.co-tabs #main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}' +
+    '.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line,#e4ddd0);display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom));font-family:"Be Vietnam Pro",system-ui,-apple-system,sans-serif}' +
+    '.tabs[hidden]{display:none}' +
+    '.tabs button{flex:1;max-width:150px;background:none;border:0;padding:6px 2px;font-size:11.5px;color:var(--muted,#6b7385);cursor:pointer;border-radius:10px;font-weight:600;position:relative;font-family:inherit}' +
+    '.tabs button span{display:block;font-size:20px;line-height:1.2}' +
+    '.tabs button.on{color:var(--navy,#1f2a44);background:var(--sand,#f6f1e8)}' +
+    '.tabs button i{position:absolute;top:2px;left:50%;margin-left:8px;background:var(--bad,#b23b3b);color:#fff;font-style:normal;font-size:10.5px;font-weight:700;border-radius:9px;padding:0 5px;line-height:16px}' +
+    'html[data-gd=toi] .dlcd .chon button.on,html[data-gd=toi] .chips button.on,html[data-gd=toi] .tabs button.on{background:#a8834a;border-color:#a8834a;color:#fff}';
   var st = document.createElement('style'); st.id = 'dlTaiKhoanCss'; st.textContent = CSS_TOI;
   (document.head || html).appendChild(st);
   DL.apDung();
@@ -177,8 +186,8 @@
   };
 
   // ------------------------------------------------------------ hộp "Cài đặt tài khoản"
-  /** o = { app, phien: token, en: bool, doiMk: function () } */
-  DL.moCaiDat = function (o) {
+  /** Vẽ trang cài đặt vào el. o = { app, phien: token, en, doiMk: fn, dangXuat: fn (tùy chọn) } */
+  DL.veCaiDat = function (el, o) {
     var en = !!o.en, T = en
       ? { t: 'Account settings', gd: 'Appearance', sang: 'Light', toi: 'Dark', may: 'Auto', cc: 'Text size', nho: 'Small', vua: 'Normal', lon: 'Large', rat: 'Extra large',
           st: 'Face ID / fingerprint', stp: 'Turn on for each phone or computer you use. Next time just tap "Sign in with Face ID / fingerprint".',
@@ -188,21 +197,19 @@
           st: 'Face ID / vân tay', stp: 'Bật trên từng điện thoại hoặc máy tính anh/chị dùng. Lần sau ở màn hình đăng nhập chỉ cần bấm "Đăng nhập bằng Face ID / vân tay".',
           bat: 'Bật Face ID / vân tay trên thiết bị này', tat: 'Tắt', ngay: 'Bật ngày', chua: 'Chưa bật trên thiết bị nào.', khong: 'Thiết bị / trình duyệt này chưa hỗ trợ đăng nhập bằng Face ID / vân tay.',
           bm: 'Bảo mật đăng nhập', mk: 'Đổi mật khẩu', dong: 'Đóng', may2: 'Máy này', ok: '✓ Đã bật. Lần sau bấm "Đăng nhập bằng Face ID / vân tay".' };
-    var w = document.createElement('div'); w.className = 'dltk';
+    var w = el; w.classList.add('dlcd');
     var chon = function (khoa, ds, md) {
       var v = ls(khoa) || md;
       return '<div class="chon" data-khoa="' + khoa + '">' + ds.map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (x[0] === v ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
     };
-    w.innerHTML = '<div class="h" role="dialog" aria-label="' + T.t + '"><div class="dau"><b>' + T.t + '</b><button class="x" type="button" aria-label="' + T.dong + '">×</button></div>' +
-      '<div class="o"><h4>' + T.gd + '</h4>' + chon('dl_giao_dien', [['sang', '☀︎ ' + T.sang], ['toi', '☾ ' + T.toi], ['may', T.may]], 'sang') + '</div>' +
+    w.innerHTML =       '<div class="o"><h4>' + T.gd + '</h4>' + chon('dl_giao_dien', [['sang', '☀︎ ' + T.sang], ['toi', '☾ ' + T.toi], ['may', T.may]], 'sang') + '</div>' +
       '<div class="o"><h4>' + T.cc + '</h4>' + chon('dl_co_chu', [['nho', T.nho], ['vua', T.vua], ['lon', T.lon], ['rat', T.rat]], 'vua') + '</div>' +
       '<div class="o" id="dlSinh"><h4>' + T.st + '</h4><p>' + T.stp + '</p><div id="dlDs"><p>…</p></div><p class="loi" id="dlLoi"></p></div>' +
       '<div class="o" id="dlBm"></div>' +
-      (o.doiMk ? '<button type="button" class="lon phu" id="dlMk">' + T.mk + '</button>' : '') + '</div>';
-    document.body.appendChild(w);
-    var dong = function () { w.remove(); };
-    w.querySelector('.x').onclick = dong;
-    w.onclick = function (e) { if (e.target === w) dong(); };
+      (o.doiMk ? '<button type="button" class="lon phu" id="dlMk">' + T.mk + '</button>' : '') +
+      (o.dangXuat ? '<button type="button" class="lon thoat" id="dlThoat">' + (en ? 'Sign out' : 'Đăng xuất') + '</button>' : '');
+    var dong = o.dong || function () {};
+    if (o.dangXuat) w.querySelector('#dlThoat').onclick = o.dangXuat;
     w.querySelectorAll('.chon').forEach(function (c) {
       c.onclick = function (e) {
         var b = e.target.closest('button'); if (!b) return;
@@ -248,5 +255,27 @@
     };
     ve();
   };
+  DL.moCaiDat = function (o) {
+    var en = !!o.en, w = document.createElement('div'); w.className = 'dltk';
+    w.innerHTML = '<div class="h" role="dialog"><div class="dau"><b>' + (en ? 'Account settings' : 'Cài đặt tài khoản') + '</b><button class="x" type="button" aria-label="Đóng">×</button></div><div class="than"></div></div>';
+    document.body.appendChild(w);
+    var dong = function () { w.remove(); };
+    w.querySelector('.x').onclick = dong;
+    w.onclick = function (e) { if (e.target === w) dong(); };
+    var o2 = {}; for (var k in o) o2[k] = o[k]; o2.dong = dong;
+    DL.veCaiDat(w.querySelector('.than'), o2);
+  };
+
+  /** Menu dưới: ds = [[ma, biểu tượng, nhãn, số đếm]], chon(ma) khi bấm. */
+  DL.menuDuoi = function (ds, dangMo, chon) {
+    var n = document.getElementById('dlTabs');
+    if (!n) { n = document.createElement('nav'); n.id = 'dlTabs'; n.className = 'tabs'; document.body.appendChild(n); }
+    n.hidden = false; document.body.classList.add('co-tabs');
+    n.innerHTML = ds.map(function (x) {
+      return '<button type="button" data-tab="' + x[0] + '"' + (x[0] === dangMo ? ' class="on"' : '') + '><span>' + x[1] + '</span>' + esc(x[2]) + (x[3] ? '<i>' + x[3] + '</i>' : '') + '</button>';
+    }).join('');
+    n.onclick = function (e) { var b = e.target.closest('button'); if (b) { chon(b.dataset.tab); window.scrollTo(0, 0); } };
+  };
+  DL.anMenuDuoi = function () { var n = document.getElementById('dlTabs'); if (n) n.hidden = true; document.body.classList.remove('co-tabs'); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 })();

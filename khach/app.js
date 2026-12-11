@@ -15,6 +15,7 @@ var T = {
     code: 'Mã kích hoạt', newPass: 'Mật khẩu mới (ít nhất 6 ký tự)', newPass2: 'Nhập lại mật khẩu mới', setBtn: 'Đặt mật khẩu và đăng nhập', back: '‹ Quay lại',
     working: 'Đang xử lý…', code6: 'Mã kích hoạt gồm 6 số.', pass6: 'Mật khẩu cần ít nhất 6 ký tự.', passDiff: 'Hai lần nhập mật khẩu chưa giống nhau.',
     net: 'Không kết nối được. Kiểm tra mạng rồi thử lại.', expired: 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.',
+    tabHome: 'Căn hộ', tabRent: 'Tiền thuê', tabIssue: 'Sự cố', tabGuide: 'Hướng dẫn', tabSet: 'Cài đặt', setSub: 'Giao diện, cỡ chữ, Face ID / vân tay và mật khẩu.',
     hello: 'Xin chào', yourApt: 'Căn hộ của bạn', until: 'Hợp đồng đến', rent: 'Tiền thuê', deposit: 'Tiền cọc',
     report: 'Báo sự cố', reportSub: 'Hư hỏng, cần sửa', guide: 'Hướng dẫn căn hộ', guideSub: 'Wifi, nội quy, khẩn cấp',
     payNow: 'Tiền thuê cần thanh toán', payPeriod: 'Kỳ', due: 'Hạn', paidAll: 'Bạn đã thanh toán đủ. Cảm ơn bạn!',
@@ -36,6 +37,7 @@ var T = {
     code: 'Activation code', newPass: 'New password (min. 6 characters)', newPass2: 'Repeat new password', setBtn: 'Set password and sign in', back: '‹ Back',
     working: 'Working…', code6: 'The activation code has 6 digits.', pass6: 'Password must be at least 6 characters.', passDiff: 'Passwords do not match.',
     net: 'Cannot connect. Check your network and try again.', expired: 'Your session has expired, please sign in again.',
+    tabHome: 'Home', tabRent: 'Rent', tabIssue: 'Issues', tabGuide: 'Guide', tabSet: 'Settings', setSub: 'Appearance, text size, Face ID / fingerprint and password.',
     hello: 'Hello', yourApt: 'Your apartment', until: 'Lease ends', rent: 'Rent', deposit: 'Deposit',
     report: 'Report an issue', reportSub: 'Something broken?', guide: 'Apartment guide', guideSub: 'Wifi, rules, emergency',
     payNow: 'Rent due', payPeriod: 'Period', due: 'Due', paidAll: 'You are all paid up. Thank you!',
@@ -127,7 +129,7 @@ function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, en: S.lang === 'en', gui: fu
 
 function dangXuat(hetPhien, loiNhan) {
   if ((!hetPhien || loiNhan) && S.phien) api('ktDangXuat').catch(function () {});
-  DL.ngungTuDangXuat();
+  DL.ngungTuDangXuat(); DL.anMenuDuoi();
   S.phien = null; S.d = null; DL.phien.xoa(KHOA);
   dongSheet(); manDangNhap(loiNhan || (hetPhien ? t('expired') : ''));
 }
@@ -182,35 +184,51 @@ function veThanhToan(c) {
 }
 
 function veTrangChu() {
-  var d = S.d; $('#btnLamMoi').hidden = false;
+  var d = S.d, en = S.lang === 'en', tab = S.tab || 'nha'; $('#btnLamMoi').hidden = false;
   if (!d.can.length) { app.innerHTML = '<p class="empty">' + t('noApt') + '</p>'; return; }
-  var ten = String(d.toi.ten || '').trim();
-  var h = '<h1>' + t('hello') + ', ' + esc(ten) + '</h1><p class="sub">' + t('sla') + '</p>';
-  d.can.forEach(function (c) {
-    h += '<div class="hero"><small>' + t('yourApt') + '</small><h2>' + esc(c.ma_can) + '</h2><p>' + esc(c.du_an) + (c.toa ? ' · ' + esc(c.toa) + '-' + esc(c.tang) : '') + '</p>' +
-      '<div class="row"><div>' + t('rent') + '<b>' + tien(c.gia_thue) + '</b></div><div>' + t('until') + '<b>' + ngay(c.ngay_ket_thuc) + '</b></div>' +
-      (c.tien_coc ? '<div>' + t('deposit') + '<b>' + tien(c.tien_coc) + '</b></div>' : '') + '</div></div>';
-    h += veThanhToan(c);
-  });
-  h += '<div class="actions"><button class="act red" id="btnSuCo"><span class="em">🛠️</span><b>' + t('report') + '</b><span>' + t('reportSub') + '</span></button>' +
-    '<button class="act" id="btnHD"><span class="em">📘</span><b>' + t('guide') + '</b><span>' + t('guideSub') + '</span></button></div>';
-  if (d.hotline) {
-    var so = d.hotline.replace(/[^\d+]/g, ''), zl = String(d.zalo || d.hotline).replace(/[^\d]/g, '');
-    h += '<section class="sec"><h3>' + t('contact') + '</h3><div class="call"><a href="tel:' + esc(so) + '">' + t('call') + ' ' + esc(d.hotline) + '</a>' +
-      '<a href="https://zalo.me/' + esc(zl) + '" target="_blank" rel="noopener">' + t('zalo') + '</a></div></section>';
-  }
-  h += '<section class="sec"><h3>' + t('issues') + '</h3>' + (d.su_co.length ? d.su_co.map(function (s) {
+  var ten = String(d.toi.ten || '').trim(), h = '';
+  var chuaTra = 0; d.can.forEach(function (c) { chuaTra += c.ky.filter(function (k) { return k.trang_thai !== 'da' && k.thang <= d.thang_nay; }).length; });
+  var dsSuCo = d.su_co.length ? d.su_co.map(function (s) {
     var lop = s.trang_thai === 'Đã xử lý' ? 'ok' : (s.trang_thai === 'Đang xử lý' ? 'warn' : '');
     return '<div class="card" style="cursor:default"><div class="l1"><span>' + esc(s.ma_can) + ' · ' + ngay(s.thoi_gian_bao) + '</span><span class="tag ' + lop + '">' +
       esc(t('issueSt')[s.trang_thai] || s.trang_thai) + '</span></div><div class="l2">' + esc(s.mo_ta) + '</div></div>';
-  }).join('') : '<p class="empty">' + t('noIssue') + '</p>') + '</section>';
-  h += '<div class="foot"><button class="link" id="btnDoiMk">' + t('changePw') + '</button> · <button class="link" id="btnThoat">' + t('logout') + '</button></div>';
+  }).join('') : '<p class="empty">' + t('noIssue') + '</p>';
+  var nutSuCo = '<button class="act red" data-suco="1"><span class="em">🛠️</span><b>' + t('report') + '</b><span>' + t('reportSub') + '</span></button>';
+  if (tab === 'nha') {
+    h = '<h1>' + t('hello') + ', ' + esc(ten) + '</h1><p class="sub">' + t('sla') + '</p>';
+    d.can.forEach(function (c) {
+      h += '<div class="hero"><small>' + t('yourApt') + '</small><h2>' + esc(c.ma_can) + '</h2><p>' + esc(c.du_an) + (c.toa ? ' · ' + esc(c.toa) + '-' + esc(c.tang) : '') + '</p>' +
+        '<div class="row"><div>' + t('rent') + '<b>' + tien(c.gia_thue) + '</b></div><div>' + t('until') + '<b>' + ngay(c.ngay_ket_thuc) + '</b></div>' +
+        (c.tien_coc ? '<div>' + t('deposit') + '<b>' + tien(c.tien_coc) + '</b></div>' : '') + '</div></div>';
+    });
+    h += chuaTra ? '<button class="note" data-tab-den="tien" style="display:block;width:100%;text-align:left;border:0;cursor:pointer;font:inherit">💳 ' + (en ? chuaTra + ' rent period(s) to pay – tap to view' : 'Có ' + chuaTra + ' kỳ tiền thuê cần thanh toán – bấm để xem') + ' ›</button>'
+      : '<div class="note ok">✓ ' + t('paidAll') + '</div>';
+    h += '<div class="actions">' + nutSuCo + '<button class="act" data-tab-den="hd"><span class="em">📘</span><b>' + t('guide') + '</b><span>' + t('guideSub') + '</span></button></div>';
+    if (d.hotline) {
+      var so = d.hotline.replace(/[^\d+]/g, ''), zl = String(d.zalo || d.hotline).replace(/[^\d]/g, '');
+      h += '<section class="sec"><h3>' + t('contact') + '</h3><div class="call"><a href="tel:' + esc(so) + '">' + t('call') + ' ' + esc(d.hotline) + '</a>' +
+        '<a href="https://zalo.me/' + esc(zl) + '" target="_blank" rel="noopener">' + t('zalo') + '</a></div></section>';
+    }
+  } else if (tab === 'tien') {
+    h = '<h1>' + t('tabRent') + '</h1>';
+    d.can.forEach(function (c) { if (d.can.length > 1) h += '<h3 style="margin:14px 0 8px">' + esc(c.ma_can) + '</h3>'; h += veThanhToan(c); });
+  } else if (tab === 'suco') {
+    h = '<h1>' + t('tabIssue') + '</h1><p class="sub">' + t('sla') + '</p><div class="actions" style="grid-template-columns:1fr">' + nutSuCo + '</div>' +
+      '<section class="sec"><h3>' + t('issues') + '</h3>' + dsSuCo + '</section>';
+  } else if (tab === 'hd') {
+    var hd = d.huong_dan;
+    h = '<h1>' + t('guide') + '</h1>' + (hd.length ? hd.map(function (x, i) {
+      return '<details class="hd"' + (i === 0 ? ' open' : '') + '><summary>' + esc(en ? x.tieu_de_en : x.tieu_de_vi) + '</summary><div>' + esc(en ? x.noi_dung_en : x.noi_dung_vi) + '</div></details>';
+    }).join('') : '<p class="empty">' + t('noGuide') + '</p>');
+  } else {
+    h = '<h1>' + t('tabSet') + '</h1><p class="sub">' + esc(ten) + ' · ' + t('setSub') + '</p><div id="cdThan"></div>';
+  }
   app.innerHTML = h;
-
-  $('#btnSuCo').onclick = moSuCo;
-  $('#btnHD').onclick = moHuongDan;
-  $('#btnThoat').onclick = function () { if (confirm(t('logoutQ'))) dangXuat(); };
-  $('#btnDoiMk').onclick = function () { DL.moCaiDat({ app: 'kh', phien: S.phien, en: S.lang === 'en', doiMk: function () { moDoiMk(false); } }); };
+  DL.menuDuoi([['nha', '🏠', t('tabHome')], ['tien', '💳', t('tabRent'), chuaTra || ''], ['suco', '🛠️', t('tabIssue')], ['hd', '📘', t('tabGuide')], ['caidat', '⚙️', t('tabSet')]],
+    tab, function (x) { S.tab = x; veTrangChu(); });
+  if (tab === 'caidat') DL.veCaiDat($('#cdThan'), { app: 'kh', phien: S.phien, en: en, doiMk: function () { moDoiMk(false); }, dangXuat: function () { if (confirm(t('logoutQ'))) dangXuat(); } });
+  app.querySelectorAll('[data-suco]').forEach(function (b) { b.onclick = moSuCo; });
+  app.querySelectorAll('[data-tab-den]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tabDen; veTrangChu(); window.scrollTo(0, 0); }; });
   app.querySelectorAll('[data-copy]').forEach(function (b) {
     b.onclick = function () {
       var v = b.dataset.copy;

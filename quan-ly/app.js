@@ -171,7 +171,6 @@ function veTong() {
   h += '<section class="sec"><h3>Việc chưa xong</h3>' + (d.cong_viec.length ? '<div class="grid">' + d.cong_viec.map(function (v) {
     return '<div class="card"><div class="l1"><span>' + esc(v.loai) + ' · ' + esc(v.ma_can) + '</span>' + tag(v.trang_thai) + '</div><div class="l2">' + esc(ngay(v.ngay)) + ' · ' + esc(v.nguoi_lam) + (v.mo_ta ? ' · ' + esc(v.mo_ta) : '') + '</div></div>';
   }).join('') + '</div>' : '<p class="empty">Không có.</p>') + '</section>';
-  h += '<div class="foot"><button class="link" id="btnThoat">Đăng xuất</button></div>';
   return h;
 }
 
@@ -287,7 +286,7 @@ function veBaoCao() {
 // ------------------------------------------------------------ sự kiện chung
 function ganSuKien() {
   var b = $('#btnThoat'); if (b) b.onclick = function () { if (confirm('Đăng xuất?')) dangXuat(); };
-  var dm = $('#btnDoiMk'); if (dm) dm.onclick = function () { DL.moCaiDat({ app: 'nv', phien: S.phien, doiMk: function () { moDoiMk(false); } }); };
+  var cdt = $('#cdThan'); if (cdt) DL.veCaiDat(cdt, { app: 'nv', phien: S.phien, doiMk: function () { moDoiMk(false); }, dangXuat: function () { if (confirm('Đăng xuất?')) dangXuat(); } });
   app.querySelectorAll('[data-tienxem]').forEach(function (x) { x.onclick = function () { S.tienXem = x.dataset.tienxem; ve(); }; });
   app.querySelectorAll('[data-link]').forEach(function (x) { x.onclick = function () { moLinkRieng(x.dataset.link); }; });
   app.querySelectorAll('[data-gd]').forEach(function (x) { x.onclick = function () { moSuaThuChi(x.dataset.gd); }; });
@@ -475,6 +474,7 @@ function veKhac() {
   var giaTri = {}; d.cai_dat_ds.forEach(function (r) { giaTri[r.ten] = r.gia_tri; });
   var o = function (k, nhan, goiY) { return '<label class="f"><span>' + nhan + '</span><input type="text" name="' + k + '" value="' + esc(giaTri[k] == null ? '' : giaTri[k]) + '" placeholder="' + esc(goiY || '') + '"></label>'; };
   var h = '<div class="bar"><h1>Cài đặt & công cụ</h1></div>';
+  h += '<section class="sec"><h3>Tài khoản của tôi · ' + esc(d.toi.ten || '') + '</h3><div id="cdThan"></div></section>';
   h += '<section class="sec"><h3>Nhắc việc tự động</h3><div class="card" style="cursor:default"><div class="l1"><span>Email 7 giờ sáng mỗi ngày + tự tạo báo cáo ngày 1</span>' +
     (nhac.loi ? '<span class="tag warn">Chưa cấp quyền</span>' : (bat ? '<span class="tag ok">Đang bật</span>' : '<span class="tag bad">Đang tắt</span>')) + '</div>' +
     '<div class="l2">Gửi tới ' + esc(giaTri.email_quan_ly || '(chưa có email quản lý)') + ' khi có sự cố quá giờ, hợp đồng sắp hết, khách chưa khai báo, căn tới hạn kiểm tra…</div>' +
@@ -498,7 +498,6 @@ function veKhac() {
     }).join('') + '</div></section>';
   h += '<section class="sec"><h3>Dữ liệu gốc</h3><p class="sub">Mọi việc đã làm được trong app. Dữ liệu lưu trên Cloudflare D1. Tải về file Excel để xem toàn bộ hoặc sao lưu (nên tải mỗi tháng).</p>' +
     '<a class="mini" href="' + link(d.link_sheet) + '" target="_blank" rel="noopener">⬇︎ Tải dữ liệu (Excel)</a></section>';
-  h += '<div class="foot"><button class="link" id="btnDoiMk">⚙︎ Cài đặt tài khoản</button> · <button class="link" id="btnThoat">Đăng xuất</button></div>';
   return h;
 }
 
