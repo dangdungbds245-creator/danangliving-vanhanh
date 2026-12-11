@@ -55,8 +55,8 @@
     '.dl-sinh{display:flex!important;align-items:center;justify-content:center;gap:8px}' +
     '.dlcd .lon.thoat{background:transparent;color:var(--bad,#b23b3b);border:1px solid var(--line,#e4ddd0)}' +
     // menu dưới dùng chung cho cả 4 app
-    'body.co-tabs main,body.co-tabs #main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}' +
-    '.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line,#e4ddd0);display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom));font-family:"Be Vietnam Pro",system-ui,-apple-system,sans-serif}' +
+    'body.co-tabs main,body.co-tabs #main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}' +
+    '.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line,#e4ddd0);display:flex;justify-content:center;padding:6px 6px max(14px, calc(8px + env(safe-area-inset-bottom)));font-family:"Be Vietnam Pro",system-ui,-apple-system,sans-serif}' +
     '.tabs[hidden]{display:none}' +
     '.tabs button{flex:1;max-width:150px;background:none;border:0;padding:6px 2px;font-size:11.5px;color:var(--muted,#6b7385);cursor:pointer;border-radius:10px;font-weight:600;position:relative;font-family:inherit}' +
     '.tabs button span{display:block;font-size:20px;line-height:1.2}' +

@@ -1,6 +1,6 @@
-main{max-width:920px;padding-bottom:96px}
+main{max-width:920px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;
-  padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  padding:6px 6px max(14px, calc(8px + env(safe-area-inset-bottom)))}
 .tabs[hidden]{display:none}
 .tabs button{flex:1;max-width:150px;background:none;border:0;padding:6px 2px;font-size:11.5px;color:var(--muted);cursor:pointer;border-radius:10px;font-weight:600}
 .tabs button span{display:block;font-size:20px;line-height:1.2}
