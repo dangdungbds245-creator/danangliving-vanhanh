@@ -44,7 +44,7 @@ function manDangNhap(thongBao) {
     '<label class="f"><span>Số điện thoại</span><input type="tel" name="username" inputmode="tel" autocomplete="username" required></label>' +
     '<label class="f"><span>Mật khẩu</span><input type="password" name="password" autocomplete="current-password" required></label>' +
     '<button class="btn">Đăng nhập</button><p class="err"></p>' +
-    '<button type="button" class="btn ghost" data-buoc="fKh">Lần đầu / Quên mật khẩu</button>' +
+    '<p class="sub quen">Quên mật khẩu? Nhắn quản lý qua Zalo để được cấp lại.</p>' +
     '<div class="foot" style="margin:14px 0 0"><button type="button" class="link" data-buoc="fEmail">Đăng nhập bằng mã email</button></div></form>' +
 
     '<form id="fKh" class="hidden" autocomplete="on"><h1>Đặt mật khẩu</h1><p class="sub">Nhập mã kích hoạt 6 số quản lý gửi qua Zalo, rồi tự đặt mật khẩu.</p>' +
@@ -67,7 +67,7 @@ function manDangNhap(thongBao) {
     if (b.dataset.buoc === 'fKh') $('#fKh').username.value = $('#fMk').username.value;
     hien(b.dataset.buoc);
   }; });
-  var vao = function (r) { S.phien = r.phien; localStorage.setItem(KHOA, r.phien); taiDuLieu(); };
+  var vao = function (r) { S.phien = r.phien; localStorage.setItem(KHOA, r.phien); taiDuLieu(); if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900); };
   var gui = function (f, hanhDong, du, sauOk) {
     var b = $('button', f), err = $('.err', f), cu = b.textContent;
     b.disabled = true; b.textContent = 'Đang xử lý…'; err.textContent = '';
@@ -99,6 +99,8 @@ function manDangNhap(thongBao) {
     gui(f, 'xacNhan', { email: localStorage.getItem('dl_nv_email'), ma: f.ma.value.trim() }, vao);
   };
 }
+
+function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, gui: function (cu, moi) { return api('doiMk', { mkCu: cu, mkMoi: moi }); } }); }
 
 function dangXuat(hetPhien) {
   if (!hetPhien && S.phien) api('dangXuat');
@@ -185,7 +187,7 @@ function veTrangChinh() {
     sec('Đề xuất chi', deXuat) +
     sec('Căn quá hạn kiểm tra', quaHan) +
     sec('Thu chi gần đây', thuChi) +
-    '<div class="foot"><button class="link" id="btnThoat">Đăng xuất (' + esc(d.toi.ten || d.toi.email) + ')</button></div>';
+    '<div class="foot"><button class="link" id="btnDoiMk">Đổi mật khẩu</button> · <button class="link" id="btnThoat">Đăng xuất (' + esc(d.toi.ten || d.toi.email) + ')</button></div>';
 
   app.querySelectorAll('[data-mo]').forEach(function (b) { b.onclick = function () { FORM[b.dataset.mo](); }; });
   app.querySelectorAll('[data-sc]').forEach(function (b) { b.onclick = function () { FORM.xuLySuCo(b.dataset.sc); }; });
@@ -194,6 +196,7 @@ function veTrangChinh() {
   app.querySelectorAll('[data-yc]').forEach(function (b) { b.onclick = function () { FORM.xemDeXuat(b.dataset.yc); }; });
   app.querySelectorAll('[data-kt]').forEach(function (b) { b.onclick = function () { FORM.viec({ ma_can: b.dataset.kt, loai: 'Kiểm tra định kỳ' }); }; });
   $('#btnThoat').onclick = function () { if (confirm('Đăng xuất khỏi app?')) dangXuat(); };
+  $('#btnDoiMk').onclick = function () { moDoiMk(false); };
 }
 
 // ------------------------------------------------------------ các ô nhập

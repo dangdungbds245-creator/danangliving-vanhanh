@@ -100,12 +100,23 @@
   .ev .t{font-weight:600;margin:2px 0}
   .ev .links a{font-size:13px;margin-right:12px}
   .empty{color:var(--muted);text-align:center;padding:30px;background:var(--white);border:1px dashed var(--line);border-radius:var(--r)}
-  /* login */
-  .login{max-width:400px;margin:8vh auto;background:#fff;border-radius:18px;padding:32px;border:1px solid var(--line)}
-  .login h1{font-size:24px}
-  .login input{width:100%;margin:6px 0 12px}
-  .login .btn{width:100%}
-  .login label{display:block;font-size:13px;font-weight:600;margin-top:4px}
+  /* đăng nhập – cùng kiểu với các app khác */
+  .lg-top{position:sticky;top:0;background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+  .lg-brand{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none}
+  .lg-brand img{width:34px;height:34px;border-radius:9px}
+  .lg-brand b{display:block;font-size:16px;letter-spacing:.2px}
+  .lg-brand small{display:block;color:#d9bc85;font-size:12px;margin-top:-2px}
+  .lg-wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+  .lg-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 18px;margin-top:24px}
+  .lg-card h1{font-family:'Be Vietnam Pro',sans-serif;font-weight:700;font-size:26px;margin:0 0 6px}
+  .lg-sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+  .lg-f{display:block;margin:0 0 14px}.lg-f span{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  .lg-f input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;outline:none;-webkit-appearance:none}
+  .lg-f input:focus{border-color:var(--brass);box-shadow:0 0 0 3px rgba(168,131,74,.15)}
+  .lg-btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:700;background:var(--navy);color:#fff;cursor:pointer;margin-top:6px}
+  .lg-btn[disabled]{opacity:.6}.lg-btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line);margin-top:10px}
+  .lg-quen{text-align:center;color:var(--muted);font-size:13.5px;margin:16px 0 0}
+  .lg-quen+.lg-quen{margin-top:8px}
   .msg{font-size:13px;margin:10px 0;color:var(--muted)} .msg.err{color:var(--bad)}
   .modal{position:fixed;inset:0;background:rgba(20,26,40,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
   .modal .box{background:#fff;border-radius:16px;max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:18px;position:relative}
@@ -120,48 +131,36 @@
 <body>
 <div id="demoBar" class="demo hidden">Bản xem thử – dữ liệu giả. Bấm duyệt/từ chối chỉ đổi trên màn hình, không lưu.</div>
 
-<!-- ĐĂNG NHẬP -->
+<!-- ĐĂNG NHẬP (cùng kiểu với app Nhân viên / Khách thuê / Quản lý) -->
 <div id="login" class="hidden">
-  <div class="login">
-    <div class="brand serif" style="color:var(--navy);font-size:20px">Danang<span style="color:var(--brass)">Living</span></div>
-    <h1 style="margin-top:18px">Cổng Chủ nhà</h1>
-    <p class="sub">Theo dõi căn hộ, đối soát tiền thuê và duyệt chi phí.</p>
+  <header class="lg-top">
+    <a class="lg-brand" href="../" title="Chọn vai trò khác"><img src="../nhan-vien/icon-192.png" alt=""><div><b>DanangLiving</b><small>Chủ nhà</small></div></a>
+  </header>
+  <div class="lg-wrap"><div class="lg-card">
     <form id="buocMk" autocomplete="on">
-      <label>Số điện thoại</label>
-      <input id="sdt" name="username" type="tel" inputmode="tel" autocomplete="username" placeholder="09xx xxx xxx">
-      <label>Mật khẩu</label>
-      <input id="mk" name="password" type="password" autocomplete="current-password" placeholder="••••••">
-      <button class="btn p" id="btnDangNhap" type="submit">Đăng nhập</button>
-      <p class="msg"><a href="#" id="lnkKichHoat">Lần đầu / Quên mật khẩu?</a> · <a href="#" id="lnkEmail">Đăng nhập bằng email</a></p>
-    </form>
-    <form id="buocKichHoat" class="hidden" autocomplete="on">
-      <p class="msg" style="margin-top:0">Nhập mã kích hoạt 6 số DanangLiving gửi anh/chị qua Zalo, rồi đặt mật khẩu mới.</p>
-      <label>Số điện thoại</label>
-      <input id="khSdt" name="username" type="tel" inputmode="tel" autocomplete="username" placeholder="09xx xxx xxx">
-      <label>Mã kích hoạt</label>
-      <input id="khMa" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 số">
-      <label>Mật khẩu mới (ít nhất 6 ký tự)</label>
-      <input id="khMk" name="password" type="password" autocomplete="new-password">
-      <label>Nhập lại mật khẩu mới</label>
-      <input id="khMk2" type="password" autocomplete="new-password">
-      <button class="btn p" id="btnKichHoat" type="submit">Đặt mật khẩu và đăng nhập</button>
-      <p class="msg"><a href="#" class="veMk">‹ Quay lại đăng nhập</a></p>
+      <h1>Đăng nhập</h1>
+      <p class="lg-sub">Dùng số điện thoại đã đăng ký với DanangLiving.</p>
+      <label class="lg-f"><span>Số điện thoại</span><input id="sdt" name="username" type="tel" inputmode="tel" autocomplete="username"></label>
+      <label class="lg-f"><span>Mật khẩu</span><input id="mk" name="password" type="password" autocomplete="current-password"></label>
+      <button class="lg-btn" id="btnDangNhap" type="submit">Đăng nhập</button>
+      <p class="lg-quen">Quên mật khẩu? Nhắn DanangLiving qua Zalo để được cấp lại.</p>
+      <p class="lg-quen"><a href="#" id="lnkEmail">Đăng nhập bằng mã email</a></p>
     </form>
     <div id="buocEmail" class="hidden">
-      <label>Email đã đăng ký với DanangLiving</label>
-      <input id="email" type="email" autocomplete="email" placeholder="email@vidu.com">
-      <button class="btn p" id="btnGuiMa">Nhận mã đăng nhập</button>
-      <p class="msg"><a href="#" class="veMk">‹ Đăng nhập bằng số điện thoại</a></p>
+      <h1>Đăng nhập bằng email</h1>
+      <p class="lg-sub">Mã 6 số sẽ gửi về email anh/chị đã đăng ký với DanangLiving.</p>
+      <label class="lg-f"><span>Email</span><input id="email" type="email" autocomplete="email" inputmode="email"></label>
+      <button class="lg-btn" id="btnGuiMa">Gửi mã</button>
+      <button class="lg-btn ghost veMk" type="button">‹ Quay lại</button>
     </div>
     <div id="buocMa" class="hidden">
-      <label>Mã 6 số trong email</label>
-      <input id="ma" inputmode="numeric" maxlength="6" placeholder="••••••">
-      <button class="btn p" id="btnXacNhan">Đăng nhập</button>
-      <p class="msg"><a href="#" id="lnkDoiEmail">Dùng email khác</a></p>
+      <h1>Nhập mã</h1>
+      <label class="lg-f"><span>Mã 6 số trong email</span><input id="ma" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+      <button class="lg-btn" id="btnXacNhan">Đăng nhập</button>
+      <button class="lg-btn ghost" id="lnkDoiEmail" type="button">‹ Đổi email</button>
     </div>
     <p id="loginMsg" class="msg"></p>
-    <p class="msg" style="margin-top:14px"><a href="../">‹ Chọn vai trò khác</a></p>
-  </div>
+  </div></div>
 </div>
 
 <!-- ỨNG DỤNG -->
@@ -170,7 +169,7 @@
     <div class="wrap">
       <div class="top">
         <div class="brand">Danang<span>Living</span></div>
-        <div class="who"><span id="tenChu"></span><button id="btnThoat">Đăng xuất</button></div>
+        <div class="who"><span id="tenChu"></span><button id="btnDoiMk">Đổi mật khẩu</button><button id="btnThoat">Đăng xuất</button></div>
       </div>
       <nav id="nav">
         <button data-tab="tongquan" class="on">Tổng quan</button>
@@ -185,6 +184,7 @@
   <div id="modal" class="modal hidden"><div class="box"><button class="x" id="modalX" aria-label="Đóng">×</button><div id="modalBody"></div></div></div>
 </div>
 
+<script src="../doi-mat-khau.js"></script>
 <script>
 /* ================================================================ KẾT NỐI */
 var API = 'https://danangliving-api.danangliving-vanhanh.workers.dev';
@@ -250,15 +250,17 @@ function tenCan(ma) { var c = (DATA.can || []).filter(function (x) { return x.ma
 
 /* ================================================================ ĐĂNG NHẬP */
 function buoc(id) {
-  ['buocMk', 'buocKichHoat', 'buocEmail', 'buocMa'].forEach(function (b) { $(b).classList.toggle('hidden', b !== id); });
+  ['buocMk', 'buocEmail', 'buocMa'].forEach(function (b) { $(b).classList.toggle('hidden', b !== id); });
 }
 function baoLogin(msg, loi) { $('loginMsg').textContent = msg || ''; $('loginMsg').className = 'msg' + (loi ? ' err' : ''); }
 function hienLogin(msg) {
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
   buoc('buocMk'); baoLogin(msg, !!msg);
-  if (DEMO) baoLogin('Xem thử: SĐT bất kỳ, mật khẩu 123456. Mã kích hoạt 123456.');
+  if (DEMO) baoLogin('Xem thử: SĐT bất kỳ, mật khẩu 123456.');
 }
-function vaoApp(r) { luuPhien(r.phien); taiDuLieu(); }
+function vaoApp(r) { luuPhien(r.phien); taiDuLieu(); if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900); }
+function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, gui: function (cu, moi) { return goi('doiMatKhau', PHIEN, cu, moi); } }); }
+$('btnDoiMk').onclick = function () { moDoiMk(false); };
 $('buocMk').onsubmit = function (e) {
   e.preventDefault();
   var sdt = $('sdt').value.trim(), mk = $('mk').value;
@@ -270,21 +272,6 @@ $('buocMk').onsubmit = function (e) {
     vaoApp(r);
   }).catch(function (er) { b.disabled = false; baoLogin(String(er && er.message || 'Có lỗi kết nối, vui lòng thử lại.'), true); });
 };
-$('buocKichHoat').onsubmit = function (e) {
-  e.preventDefault();
-  var sdt = $('khSdt').value.trim(), ma = $('khMa').value.trim(), mk = $('khMk').value;
-  if (sdt.replace(/\D/g, '').length < 9) return baoLogin('Nhập số điện thoại.', true);
-  if (!/^\d{6}$/.test(ma)) return baoLogin('Mã kích hoạt gồm 6 số.', true);
-  if (mk.length < 6) return baoLogin('Mật khẩu cần ít nhất 6 ký tự.', true);
-  if (mk !== $('khMk2').value) return baoLogin('Hai lần nhập mật khẩu chưa giống nhau.', true);
-  var b = $('btnKichHoat'); b.disabled = true; baoLogin('Đang xử lý…');
-  goi('kichHoatTaiKhoan', sdt, ma, mk).then(function (r) {
-    b.disabled = false;
-    if (!r.ok) return baoLogin(r.thongBao, true);
-    vaoApp(r);
-  }).catch(function (er) { b.disabled = false; baoLogin(String(er && er.message || 'Có lỗi kết nối, vui lòng thử lại.'), true); });
-};
-$('lnkKichHoat').onclick = function (e) { e.preventDefault(); $('khSdt').value = $('sdt').value; buoc('buocKichHoat'); baoLogin(''); };
 $('lnkEmail').onclick = function (e) { e.preventDefault(); buoc('buocEmail'); baoLogin(''); };
 document.querySelectorAll('.veMk').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); buoc('buocMk'); baoLogin(''); }; });
 $('btnGuiMa').onclick = function () {
@@ -584,6 +571,7 @@ var DEMO_API = (function () {
     xacNhanMa: function (e, m) { return m === '123456' ? {ok: true, phien: 'demo'} : {ok: false, thongBao: 'Mã không đúng (bản xem thử: 123456).'}; },
     dangNhapBangLink: function () { return {ok: true, phien: 'demo'}; },
     dangXuat: function () { return true; },
+    doiMatKhau: function () { return {ok: true}; },
     layTep: function (p, bang, ma, cot) {
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="#ece3d3"/>' +
         '<text x="400" y="240" font-family="Arial" font-size="30" fill="#1f2a44" text-anchor="middle">Ảnh mẫu</text>' +

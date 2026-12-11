@@ -50,11 +50,11 @@ function tag(t) {
 function manDangNhap(thongBao) {
   $('#btnLamMoi').hidden = true; $('#tabs').hidden = true;
   app.innerHTML = '<div class="login" style="max-width:420px;margin:24px auto">' +
-    '<form id="fMk" autocomplete="on"><h1>Quản lý DanangLiving</h1><p class="sub">Đăng nhập bằng tài khoản nhân viên có vai trò <b>Quản lý</b>.</p>' +
+    '<form id="fMk" autocomplete="on"><h1>Đăng nhập</h1><p class="sub">Dành cho quản lý DanangLiving.</p>' +
     '<label class="f"><span>Số điện thoại</span><input type="tel" name="username" inputmode="tel" autocomplete="username" required></label>' +
     '<label class="f"><span>Mật khẩu</span><input type="password" name="password" autocomplete="current-password" required></label>' +
     '<button class="btn">Đăng nhập</button><p class="err"></p>' +
-    '<button type="button" class="btn ghost" data-buoc="fKh">Lần đầu / Quên mật khẩu</button>' +
+    '<p class="sub quen">Quên mật khẩu? Đăng nhập bằng mã email bên dưới rồi đổi mật khẩu.</p>' +
     '<div class="foot" style="margin:14px 0 0"><button type="button" class="link" data-buoc="fEmail">Đăng nhập bằng mã gửi về email</button></div></form>' +
     '<form id="fEmail" class="hidden"><h1>Đăng nhập bằng email</h1><p class="sub">Dùng email của anh trong danh sách nhân viên (vai trò Quản lý).</p>' +
     '<label class="f"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>' +
@@ -78,6 +78,7 @@ function manDangNhap(thongBao) {
       if (!r.ok) { err.textContent = r.thongBao; return; }
       if (sauOk) return sauOk(r);
       S.phien = r.phien; localStorage.setItem(KHOA, r.phien); localStorage.setItem('dl_nv_phien', r.phien); taiDuLieu();
+      if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900);
     }).catch(function (e) { b.disabled = false; b.textContent = cu; err.textContent = e.message; });
   };
   $('#fEmail').onsubmit = function (e) {
@@ -95,6 +96,8 @@ function manDangNhap(thongBao) {
     gui(f, 'kichHoat', { sdt: f.username.value.trim(), ma: f.ma.value.trim(), mk: f.password.value });
   };
 }
+function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, gui: function (cu, moi) { return api('doiMk', { mkCu: cu, mkMoi: moi }); } }); }
+
 function dangXuat(hetPhien) {
   if (!hetPhien && S.phien) api('dangXuat').catch(function () {});
   if (S.phien && localStorage.getItem('dl_nv_phien') === S.phien) localStorage.removeItem('dl_nv_phien');
@@ -198,7 +201,7 @@ function veNguoi() {
     }
     return '<div class="card"><div class="l1"><span>' + esc(x.ho_ten) + '</span>' + the + '</div><div class="l2">' + (sdt ? esc(sdt) + ' · ' : '') + dong2 + '</div>' +
       '<div class="l3"><button class="mini" data-sua="' + bang + '" data-dong="' + x._dong + '">Sửa</button>' +
-      (sdt ? '<button class="mini go" data-ma="' + esc(sdt) + '">Mã kích hoạt</button>' : '<span>Chưa có SĐT để đăng nhập</span>') +
+      (sdt ? capMkNut(n === 'chu' ? 'chu' : n === 'khach' ? 'kh' : 'nv', sdt) : '<span>Chưa có SĐT để đăng nhập</span>') +
       (n === 'chu' ? '<button class="mini" data-link="' + esc(x.ma_chu) + '">' + (S.d.ma_truy_cap[x.ma_chu] ? '🔗 Link riêng' : 'Tạo link riêng') + '</button>' : '') + '</div></div>';
   }).join('') + '</div>';
   return h;
@@ -260,6 +263,7 @@ function veBaoCao() {
 // ------------------------------------------------------------ sự kiện chung
 function ganSuKien() {
   var b = $('#btnThoat'); if (b) b.onclick = function () { if (confirm('Đăng xuất?')) dangXuat(); };
+  var dm = $('#btnDoiMk'); if (dm) dm.onclick = function () { moDoiMk(false); };
   app.querySelectorAll('[data-tienxem]').forEach(function (x) { x.onclick = function () { S.tienXem = x.dataset.tienxem; ve(); }; });
   app.querySelectorAll('[data-link]').forEach(function (x) { x.onclick = function () { moLinkRieng(x.dataset.link); }; });
   app.querySelectorAll('[data-gd]').forEach(function (x) { x.onclick = function () { moSuaThuChi(x.dataset.gd); }; });
@@ -284,7 +288,7 @@ function ganSuKien() {
   app.querySelectorAll('[data-bcthang]').forEach(function (x) { x.onclick = function () { S.bcThang = x.dataset.bcthang; ve(); }; });
   app.querySelectorAll('[data-sua]').forEach(function (x) { x.onclick = function () { moForm(x.dataset.sua, x.dataset.dong ? tim(x.dataset.sua, '_dong', x.dataset.dong) : null); }; });
   app.querySelectorAll('[data-hdmoi]').forEach(function (x) { x.onclick = function () { moForm('hop_dong_thue', null, { ma_can: x.dataset.hdmoi, trang_thai: 'Đang hiệu lực', ky_thanh_toan: 'Hằng tháng' }); }; });
-  app.querySelectorAll('[data-ma]').forEach(function (x) { x.onclick = function () { taoMa(x.dataset.ma); }; });
+  app.querySelectorAll('[data-capmk]').forEach(function (x) { x.onclick = function () { capMk(x.dataset.capmk, x.dataset.sdt, x.dataset.lai === '1'); }; });
   app.querySelectorAll('[data-thu]').forEach(function (x) { x.onclick = function () { moThuTien(x.dataset.thu, x.dataset.tien); }; });
   app.querySelectorAll('[data-dagui]').forEach(function (x) {
     x.onclick = function () {
@@ -400,18 +404,25 @@ function moThuTien(maCan, soTien) {
   };
 }
 
-function taoMa(sdt) {
-  moSheet('Mã kích hoạt', '<div class="loading">Đang tạo mã…</div>');
-  api('qlMaKichHoat', { sdt: sdt }).then(function (r) {
+function soChuan(s) { s = String(s || '').replace(/\D/g, ''); if (s.indexOf('84') === 0 && s.length >= 11) s = '0' + s.slice(2); if (s && s[0] !== '0') s = '0' + s; return s; }
+/** Nút cấp mật khẩu + trạng thái tài khoản (chưa cấp / đã cấp, chưa đổi / người dùng đã đổi). */
+function capMkNut(loai, sdt) {
+  var tt = (S.d.tai_khoan || {})[loai + '_' + soChuan(sdt)];
+  return (tt ? '<span class="tag ' + (tt === 'doi' ? 'ok' : 'warn') + '">' + (tt === 'doi' ? 'Đã tự đặt MK' : 'Đã cấp MK') + '</span>' : '') +
+    '<button class="mini go" data-capmk="' + loai + '" data-sdt="' + esc(sdt) + '" data-lai="' + (tt ? '1' : '0') + '">' + (tt ? 'Cấp lại mật khẩu' : 'Cấp mật khẩu') + '</button>';
+}
+function capMk(loai, sdt, lai) {
+  if (lai && !confirm('Cấp mật khẩu mới cho số ' + sdt + '?\nMật khẩu cũ hết hiệu lực và người này bị đăng xuất khỏi mọi máy.')) return;
+  moSheet('Cấp mật khẩu', '<div class="loading">Đang tạo…</div>');
+  api('qlCapMatKhau', { loai: loai, sdt: sdt }).then(function (r) {
     if (!r.ok) { $('#sheetForm').innerHTML = '<p class="err">' + esc(r.thongBao) + '</p>'; return; }
-    $('#sheetForm').innerHTML = r.ds.map(function (x, i) {
-      var tin = x.loai === 'kh'
-        ? 'DanangLiving gửi bạn mã kích hoạt app khách thuê / Your DanangLiving activation code: ' + x.ma + '\n(hạn / valid ' + r.gio + 'h)\nMở / Open: ' + x.link + '\n→ bấm "Lần đầu / Quên mật khẩu" / tap "First time / Forgot password", nhập SĐT, mã và đặt mật khẩu / enter phone, code and set your password.'
-        : 'DanangLiving gửi anh/chị mã kích hoạt: ' + x.ma + ' (hạn ' + r.gio + ' giờ, dùng 1 lần).\nMở: ' + x.link + '\n→ bấm "Lần đầu / Quên mật khẩu", nhập số điện thoại, mã này rồi tự đặt mật khẩu.';
-      return '<div class="info"><b>' + ({ chu: 'Chủ nhà', nv: 'Nhân viên', kh: 'Khách thuê' })[x.loai] + ': ' + esc(x.ten) + '</b></div><div class="code">' + esc(x.ma) + '</div>' +
-        '<pre class="msg" id="tin' + i + '">' + esc(tin) + '</pre><button type="button" class="btn" data-chep="' + i + '">Chép tin nhắn gửi Zalo</button>';
-    }).join('<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">');
-    $('#sheetForm').querySelectorAll('[data-chep]').forEach(function (b) { b.onclick = function () { chep($('#tin' + b.dataset.chep).textContent); }; });
+    var tin = r.loai === 'kh'
+      ? 'DanangLiving – tài khoản app khách thuê / Your resident app account\nMở / Open: ' + r.link + '\nSố điện thoại / Phone: ' + r.sdt + '\nMật khẩu / Password: ' + r.mk + '\nVui lòng đổi mật khẩu sau khi đăng nhập. / Please change your password after signing in.'
+      : 'DanangLiving gửi anh/chị tài khoản ' + ({ chu: 'Cổng Chủ nhà', nv: 'App Vận hành' })[r.loai] + ':\nMở: ' + r.link + '\nSố điện thoại: ' + r.sdt + '\nMật khẩu: ' + r.mk + '\nAnh/chị đăng nhập rồi bấm "Đổi mật khẩu" để đặt mật khẩu riêng.';
+    $('#sheetForm').innerHTML = '<div class="info"><b>' + ({ chu: 'Chủ nhà', nv: 'Nhân viên', kh: 'Khách thuê' })[r.loai] + ': ' + esc(r.ten) + '</b><br>Mật khẩu chỉ hiện 1 lần – chép gửi Zalo riêng cho người này.</div>' +
+      '<div class="code">' + esc(r.mk) + '</div><pre class="msg" id="tinMk">' + esc(tin) + '</pre><button type="button" class="btn" id="btnChepMk">Chép tin nhắn gửi Zalo</button>';
+    $('#btnChepMk').onclick = function () { chep($('#tinMk').textContent); };
+    taiDuLieu(true);
   }).catch(function (e) { $('#sheetForm').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
 }
 
@@ -437,7 +448,7 @@ function veKhac() {
     }).join('') + '</div></section>';
   h += '<section class="sec"><h3>Dữ liệu gốc</h3><p class="sub">Mọi việc đã làm được trong app. Dữ liệu lưu trên Cloudflare D1. Tải về file Excel để xem toàn bộ hoặc sao lưu (nên tải mỗi tháng).</p>' +
     '<a class="mini" href="' + link(d.link_sheet) + '" target="_blank" rel="noopener">⬇︎ Tải dữ liệu (Excel)</a></section>';
-  h += '<div class="foot"><button class="link" id="btnThoat">Đăng xuất</button></div>';
+  h += '<div class="foot"><button class="link" id="btnDoiMk">Đổi mật khẩu</button> · <button class="link" id="btnThoat">Đăng xuất</button></div>';
   return h;
 }
 

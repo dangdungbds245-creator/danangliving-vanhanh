@@ -11,7 +11,7 @@ var app = $('#app');
 var T = {
   vi: {
     app: 'Khách thuê', login: 'Đăng nhập', loginSub: 'Dùng số điện thoại đã đăng ký trong hợp đồng thuê.', phone: 'Số điện thoại', pass: 'Mật khẩu',
-    first: 'Lần đầu / Quên mật khẩu', setPass: 'Đặt mật khẩu', setSub: 'Nhập mã kích hoạt 6 số DanangLiving gửi qua Zalo, rồi tự đặt mật khẩu.',
+    first: 'Lần đầu / Quên mật khẩu', forgot: 'Quên mật khẩu? Nhắn DanangLiving qua Zalo để được cấp lại.', changePw: 'Đổi mật khẩu', setPass: 'Đặt mật khẩu', setSub: 'Nhập mã kích hoạt 6 số DanangLiving gửi qua Zalo, rồi tự đặt mật khẩu.',
     code: 'Mã kích hoạt', newPass: 'Mật khẩu mới (ít nhất 6 ký tự)', newPass2: 'Nhập lại mật khẩu mới', setBtn: 'Đặt mật khẩu và đăng nhập', back: '‹ Quay lại',
     working: 'Đang xử lý…', code6: 'Mã kích hoạt gồm 6 số.', pass6: 'Mật khẩu cần ít nhất 6 ký tự.', passDiff: 'Hai lần nhập mật khẩu chưa giống nhau.',
     net: 'Không kết nối được. Kiểm tra mạng rồi thử lại.', expired: 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.',
@@ -32,7 +32,7 @@ var T = {
   },
   en: {
     app: 'Residents', login: 'Sign in', loginSub: 'Use the phone number in your lease.', phone: 'Phone number', pass: 'Password',
-    first: 'First time / Forgot password', setPass: 'Set your password', setSub: 'Enter the 6-digit activation code DanangLiving sent you, then choose a password.',
+    first: 'First time / Forgot password', forgot: 'Forgot your password? Message DanangLiving on Zalo for a new one.', changePw: 'Change password', setPass: 'Set your password', setSub: 'Enter the 6-digit activation code DanangLiving sent you, then choose a password.',
     code: 'Activation code', newPass: 'New password (min. 6 characters)', newPass2: 'Repeat new password', setBtn: 'Set password and sign in', back: '‹ Back',
     working: 'Working…', code6: 'The activation code has 6 digits.', pass6: 'Password must be at least 6 characters.', passDiff: 'Passwords do not match.',
     net: 'Cannot connect. Check your network and try again.', expired: 'Your session has expired, please sign in again.',
@@ -87,7 +87,7 @@ function manDangNhap(thongBao) {
     '<label class="f"><span>' + t('phone') + '</span><input type="tel" name="username" inputmode="tel" autocomplete="username" required></label>' +
     '<label class="f"><span>' + t('pass') + '</span><input type="password" name="password" autocomplete="current-password" required></label>' +
     '<button class="btn">' + t('login') + '</button><p class="err"></p>' +
-    '<button type="button" class="btn ghost" data-buoc="fKh">' + t('first') + '</button></form>' +
+    '<p class="sub quen">' + t('forgot') + '</p></form>' +
     '<form id="fKh" class="hidden" autocomplete="on"><h1>' + t('setPass') + '</h1><p class="sub">' + t('setSub') + '</p>' +
     '<label class="f"><span>' + t('phone') + '</span><input type="tel" name="username" inputmode="tel" autocomplete="username" required></label>' +
     '<label class="f"><span>' + t('code') + '</span><input type="tel" name="ma" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>' +
@@ -101,7 +101,7 @@ function manDangNhap(thongBao) {
     if (b.dataset.buoc === 'fKh') $('#fKh').username.value = $('#fMk').username.value;
     hien(b.dataset.buoc);
   }; });
-  var vao = function (r) { S.phien = r.phien; localStorage.setItem(KHOA, r.phien); taiDuLieu(); };
+  var vao = function (r) { S.phien = r.phien; localStorage.setItem(KHOA, r.phien); taiDuLieu(); if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900); };
   var gui = function (f, hanhDong, du) {
     var b = $('button', f), err = $('.err', f), cu = b.textContent;
     b.disabled = true; b.textContent = t('working'); err.textContent = '';
@@ -121,6 +121,8 @@ function manDangNhap(thongBao) {
     gui(f, 'ktKichHoat', { sdt: f.username.value.trim(), ma: f.ma.value.trim(), mk: f.password.value });
   };
 }
+
+function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, en: S.lang === 'en', gui: function (cu, moi) { return api('ktDoiMk', { mkCu: cu, mkMoi: moi }); } }); }
 
 function dangXuat(hetPhien) {
   if (!hetPhien && S.phien) api('ktDangXuat').catch(function () {});
@@ -199,12 +201,13 @@ function veTrangChu() {
     return '<div class="card" style="cursor:default"><div class="l1"><span>' + esc(s.ma_can) + ' · ' + ngay(s.thoi_gian_bao) + '</span><span class="tag ' + lop + '">' +
       esc(t('issueSt')[s.trang_thai] || s.trang_thai) + '</span></div><div class="l2">' + esc(s.mo_ta) + '</div></div>';
   }).join('') : '<p class="empty">' + t('noIssue') + '</p>') + '</section>';
-  h += '<div class="foot"><button class="link" id="btnThoat">' + t('logout') + '</button></div>';
+  h += '<div class="foot"><button class="link" id="btnDoiMk">' + t('changePw') + '</button> · <button class="link" id="btnThoat">' + t('logout') + '</button></div>';
   app.innerHTML = h;
 
   $('#btnSuCo').onclick = moSuCo;
   $('#btnHD').onclick = moHuongDan;
   $('#btnThoat').onclick = function () { if (confirm(t('logoutQ'))) dangXuat(); };
+  $('#btnDoiMk').onclick = function () { moDoiMk(false); };
   app.querySelectorAll('[data-copy]').forEach(function (b) {
     b.onclick = function () {
       var v = b.dataset.copy;
