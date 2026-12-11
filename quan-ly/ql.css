@@ -31,3 +31,5 @@ pre.msg{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border
 .vh{display:block;width:calc(100% + 32px);margin:-16px -16px 0;border:0;height:calc(100vh - 64px - 66px - env(safe-area-inset-bottom));background:var(--sand)}
 .set{display:grid;gap:0}
 .row-btn{display:flex;gap:8px;flex-wrap:wrap}
+
+.mini.xoa{color:var(--bad);border-color:var(--bad-bg)}
