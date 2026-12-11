@@ -3,7 +3,7 @@
  */
 var API = 'https://danangliving-api.danangliving-vanhanh.workers.dev';
 var KHOA = 'dl_kt_phien';
-var S = { phien: localStorage.getItem(KHOA), d: null, lang: localStorage.getItem('dl_kt_lang') || ((navigator.language || 'vi').slice(0, 2) === 'vi' ? 'vi' : 'en') };
+var S = { phien: DL.phien.lay(KHOA), d: null, lang: localStorage.getItem('dl_kt_lang') || ((navigator.language || 'vi').slice(0, 2) === 'vi' ? 'vi' : 'en') };
 var $ = function (s, el) { return (el || document).querySelector(s); };
 var app = $('#app');
 
@@ -11,7 +11,7 @@ var app = $('#app');
 var T = {
   vi: {
     app: 'Khách thuê', login: 'Đăng nhập', loginSub: 'Dùng số điện thoại đã đăng ký trong hợp đồng thuê.', phone: 'Số điện thoại', pass: 'Mật khẩu',
-    first: 'Lần đầu / Quên mật khẩu', forgot: 'Quên mật khẩu? Nhắn DanangLiving qua Zalo để được cấp lại.', changePw: 'Đổi mật khẩu', setPass: 'Đặt mật khẩu', setSub: 'Nhập mã kích hoạt 6 số DanangLiving gửi qua Zalo, rồi tự đặt mật khẩu.',
+    first: 'Lần đầu / Quên mật khẩu', forgot: 'Quên mật khẩu? Nhắn DanangLiving qua Zalo để được cấp lại.', changePw: '⚙︎ Cài đặt tài khoản', idle: 'Đã tự đăng xuất vì lâu không dùng. Vui lòng đăng nhập lại.', setPass: 'Đặt mật khẩu', setSub: 'Nhập mã kích hoạt 6 số DanangLiving gửi qua Zalo, rồi tự đặt mật khẩu.',
     code: 'Mã kích hoạt', newPass: 'Mật khẩu mới (ít nhất 6 ký tự)', newPass2: 'Nhập lại mật khẩu mới', setBtn: 'Đặt mật khẩu và đăng nhập', back: '‹ Quay lại',
     working: 'Đang xử lý…', code6: 'Mã kích hoạt gồm 6 số.', pass6: 'Mật khẩu cần ít nhất 6 ký tự.', passDiff: 'Hai lần nhập mật khẩu chưa giống nhau.',
     net: 'Không kết nối được. Kiểm tra mạng rồi thử lại.', expired: 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.',
@@ -32,7 +32,7 @@ var T = {
   },
   en: {
     app: 'Residents', login: 'Sign in', loginSub: 'Use the phone number in your lease.', phone: 'Phone number', pass: 'Password',
-    first: 'First time / Forgot password', forgot: 'Forgot your password? Message DanangLiving on Zalo for a new one.', changePw: 'Change password', setPass: 'Set your password', setSub: 'Enter the 6-digit activation code DanangLiving sent you, then choose a password.',
+    first: 'First time / Forgot password', forgot: 'Forgot your password? Message DanangLiving on Zalo for a new one.', changePw: '⚙︎ Account settings', idle: 'You were signed out after a period of inactivity. Please sign in again.', setPass: 'Set your password', setSub: 'Enter the 6-digit activation code DanangLiving sent you, then choose a password.',
     code: 'Activation code', newPass: 'New password (min. 6 characters)', newPass2: 'Repeat new password', setBtn: 'Set password and sign in', back: '‹ Back',
     working: 'Working…', code6: 'The activation code has 6 digits.', pass6: 'Password must be at least 6 characters.', passDiff: 'Passwords do not match.',
     net: 'Cannot connect. Check your network and try again.', expired: 'Your session has expired, please sign in again.',
@@ -101,7 +101,7 @@ function manDangNhap(thongBao) {
     if (b.dataset.buoc === 'fKh') $('#fKh').username.value = $('#fMk').username.value;
     hien(b.dataset.buoc);
   }; });
-  var vao = function (r) { S.phien = r.phien; localStorage.setItem(KHOA, r.phien); taiDuLieu(); if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900); };
+  var vao = function (r) { S.phien = r.phien; DL.phien.luu(KHOA, r.phien); taiDuLieu(); if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900); };
   var gui = function (f, hanhDong, du) {
     var b = $('button', f), err = $('.err', f), cu = b.textContent;
     b.disabled = true; b.textContent = t('working'); err.textContent = '';
@@ -112,6 +112,7 @@ function manDangNhap(thongBao) {
     }).catch(function (e) { b.disabled = false; b.textContent = cu; err.textContent = e.message; });
   };
   if (thongBao) $('.err', $('#fMk')).textContent = thongBao;
+  DL.nutSinhTrac($('#fMk .btn'), { app: 'kh', en: S.lang === 'en', vao: vao, loi: function (m) { $('.err', $('#fMk')).textContent = m; } });
   $('#fMk').onsubmit = function (e) { e.preventDefault(); gui(this, 'ktDangNhap', { sdt: this.username.value.trim(), mk: this.password.value }); };
   $('#fKh').onsubmit = function (e) {
     e.preventDefault(); var f = this, err = $('.err', f);
@@ -124,10 +125,11 @@ function manDangNhap(thongBao) {
 
 function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, en: S.lang === 'en', gui: function (cu, moi) { return api('ktDoiMk', { mkCu: cu, mkMoi: moi }); } }); }
 
-function dangXuat(hetPhien) {
-  if (!hetPhien && S.phien) api('ktDangXuat').catch(function () {});
-  S.phien = null; S.d = null; localStorage.removeItem(KHOA);
-  dongSheet(); manDangNhap(hetPhien ? t('expired') : '');
+function dangXuat(hetPhien, loiNhan) {
+  if ((!hetPhien || loiNhan) && S.phien) api('ktDangXuat').catch(function () {});
+  DL.ngungTuDangXuat();
+  S.phien = null; S.d = null; DL.phien.xoa(KHOA);
+  dongSheet(); manDangNhap(loiNhan || (hetPhien ? t('expired') : ''));
 }
 
 // ------------------------------------------------------------ trang chủ
@@ -136,6 +138,7 @@ function taiDuLieu(im) {
   api('ktDuLieu').then(function (r) {
     if (!r.ok) { app.innerHTML = '<p class="err">' + esc(r.thongBao) + '</p>'; return; }
     S.d = r; veTrangChu();
+    DL.tuDangXuat({ app: 'kh', phien: function () { return S.phien; }, het: function () { dangXuat(true, t('idle')); } });
   }).catch(function (e) { toast(e.message, true); });
 }
 
@@ -207,7 +210,7 @@ function veTrangChu() {
   $('#btnSuCo').onclick = moSuCo;
   $('#btnHD').onclick = moHuongDan;
   $('#btnThoat').onclick = function () { if (confirm(t('logoutQ'))) dangXuat(); };
-  $('#btnDoiMk').onclick = function () { moDoiMk(false); };
+  $('#btnDoiMk').onclick = function () { DL.moCaiDat({ app: 'kh', phien: S.phien, en: S.lang === 'en', doiMk: function () { moDoiMk(false); } }); };
   app.querySelectorAll('[data-copy]').forEach(function (b) {
     b.onclick = function () {
       var v = b.dataset.copy;

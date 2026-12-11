@@ -4,9 +4,10 @@
 var API = 'https://danangliving-api.danangliving-vanhanh.workers.dev';
 var KHOA = 'dl_nv_phien';
 
-var S = { phien: localStorage.getItem(KHOA), d: null };
+var S = { phien: DL.phien.lay(KHOA), d: null };
 var $ = function (s, el) { return (el || document).querySelector(s); };
 var app = $('#app');
+var html = document.documentElement;
 if (/[?&]nhung=1/.test(location.search)) { document.documentElement.classList.add('nhung'); $('.top').hidden = true; }
 
 // ------------------------------------------------------------ tiện ích
@@ -80,7 +81,7 @@ function manDangNhap(thongBao) {
     if (b.dataset.buoc === 'fKh') $('#fKh').username.value = $('#fMk').username.value;
     hien(b.dataset.buoc);
   }; });
-  var vao = function (r) { S.phien = r.phien; localStorage.setItem(KHOA, r.phien); taiDuLieu(); if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900); };
+  var vao = function (r) { S.phien = r.phien; DL.phien.luu(KHOA, r.phien); taiDuLieu(); if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900); };
   var gui = function (f, hanhDong, du, sauOk) {
     var b = $('button', f), err = $('.err', f), cu = b.textContent;
     b.disabled = true; b.textContent = 'Đang xử lý…'; err.textContent = '';
@@ -91,6 +92,7 @@ function manDangNhap(thongBao) {
     }).catch(function (e) { b.disabled = false; b.textContent = cu; err.textContent = e.message; });
   };
   if (thongBao) $('.err', $('#fMk')).textContent = thongBao;
+  DL.nutSinhTrac($('#fMk .btn'), { app: 'nv', vao: vao, loi: function (m) { $('.err', $('#fMk')).textContent = m; } });
 
   $('#fMk').onsubmit = function (e) {
     e.preventDefault(); var f = this;
@@ -115,10 +117,12 @@ function manDangNhap(thongBao) {
 
 function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, gui: function (cu, moi) { return api('doiMk', { mkCu: cu, mkMoi: moi }); } }); }
 
-function dangXuat(hetPhien) {
+function dangXuat(hetPhien, loiNhan) {
   if (!hetPhien && S.phien) api('dangXuat');
-  S.phien = null; S.d = null; localStorage.removeItem(KHOA);
-  dongSheet(); manDangNhap(hetPhien ? 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.' : '');
+  if (loiNhan && S.phien) api('dangXuat').catch(function () {});
+  DL.ngungTuDangXuat();
+  S.phien = null; S.d = null; DL.phien.xoa(KHOA);
+  dongSheet(); manDangNhap(loiNhan || (hetPhien ? 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.' : ''));
 }
 
 // ------------------------------------------------------------ trang chính
@@ -127,6 +131,7 @@ function taiDuLieu(imLang) {
   return api('duLieu').then(function (r) {
     if (!r.ok) { app.innerHTML = '<div class="loading">' + esc(r.thongBao) + '<br><br><button class="btn" onclick="taiDuLieu()">Thử lại</button></div>'; return; }
     S.d = r; S.canMap = {}; r.can.forEach(function (c) { S.canMap[c.ma_can] = c; });
+    if (!html.classList.contains('nhung')) DL.tuDangXuat({ app: 'nv', phien: function () { return S.phien; }, het: function () { dangXuat(true, 'Đã tự đăng xuất vì lâu không dùng. Vui lòng đăng nhập lại.'); } });
     veTrangChinh();
   }).catch(function (e) { toast(e.message, true); });
 }
@@ -200,7 +205,7 @@ function veTrangChinh() {
     sec('Đề xuất chi', deXuat) +
     sec('Căn quá hạn kiểm tra', quaHan) +
     sec('Thu chi gần đây', thuChi) +
-    '<div class="foot"><button class="link" id="btnDoiMk">Đổi mật khẩu</button> · <button class="link" id="btnThoat">Đăng xuất (' + esc(d.toi.ten || d.toi.email) + ')</button></div>';
+    '<div class="foot"><button class="link" id="btnDoiMk">⚙︎ Cài đặt tài khoản</button> · <button class="link" id="btnThoat">Đăng xuất (' + esc(d.toi.ten || d.toi.email) + ')</button></div>';
 
   app.querySelectorAll('[data-mo]').forEach(function (b) { b.onclick = function () { FORM[b.dataset.mo](); }; });
   app.querySelectorAll('[data-sc]').forEach(function (b) { b.onclick = function () { FORM.xuLySuCo(b.dataset.sc); }; });
@@ -209,7 +214,7 @@ function veTrangChinh() {
   app.querySelectorAll('[data-yc]').forEach(function (b) { b.onclick = function () { FORM.xemDeXuat(b.dataset.yc); }; });
   app.querySelectorAll('[data-kt]').forEach(function (b) { b.onclick = function () { FORM.viec({ ma_can: b.dataset.kt, loai: 'Kiểm tra định kỳ' }); }; });
   $('#btnThoat').onclick = function () { if (confirm('Đăng xuất khỏi app?')) dangXuat(); };
-  $('#btnDoiMk').onclick = function () { moDoiMk(false); };
+  $('#btnDoiMk').onclick = function () { DL.moCaiDat({ app: 'nv', phien: S.phien, doiMk: function () { moDoiMk(false); } }); };
 }
 
 // ------------------------------------------------------------ các ô nhập

@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="DL Chủ nhà">
 <link rel="icon" href="../nhan-vien/icon-192.png">
 <link rel="apple-touch-icon" href="../nhan-vien/icon-192.png">
+<script src="../tai-khoan.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -169,7 +170,7 @@
     <div class="wrap">
       <div class="top">
         <div class="brand">Danang<span>Living</span></div>
-        <div class="who"><span id="tenChu"></span><button id="btnDoiMk">Đổi mật khẩu</button><button id="btnThoat">Đăng xuất</button></div>
+        <div class="who"><span id="tenChu"></span><button id="btnDoiMk">⚙︎ Cài đặt</button><button id="btnThoat">Đăng xuất</button></div>
       </div>
       <nav id="nav">
         <button data-tab="tongquan" class="on">Tổng quan</button>
@@ -198,8 +199,8 @@ function goi(ten) {
     .then(function (r) { return r.json(); })
     .then(function (r) { if (r && 'kq' in r) return r.kq; throw new Error((r && r.thongBao) || 'Có lỗi, vui lòng thử lại.'); });
 }
-function luuPhien(p) { PHIEN = p; try { p ? localStorage.setItem('dl_phien', p) : localStorage.removeItem('dl_phien'); } catch (e) {} }
-function docPhien() { try { return localStorage.getItem('dl_phien'); } catch (e) { return null; } }
+function luuPhien(p) { PHIEN = p; p ? DL.phien.luu('dl_phien', p) : DL.phien.xoa('dl_phien'); }
+function docPhien() { return DL.phien.lay('dl_phien'); }
 
 /* ================================================================ TIỆN ÍCH */
 function $(id) { return document.getElementById(id); }
@@ -255,12 +256,14 @@ function buoc(id) {
 function baoLogin(msg, loi) { $('loginMsg').textContent = msg || ''; $('loginMsg').className = 'msg' + (loi ? ' err' : ''); }
 function hienLogin(msg) {
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+  DL.ngungTuDangXuat();
   buoc('buocMk'); baoLogin(msg, !!msg);
+  if (!DEMO && !document.querySelector('#buocMk .dl-sinh')) DL.nutSinhTrac($('btnDangNhap'), { app: 'chu', lop: 'lg-btn ghost', vao: vaoApp, loi: function (m) { baoLogin(m, true); } });
   if (DEMO) baoLogin('Xem thử: SĐT bất kỳ, mật khẩu 123456.');
 }
 function vaoApp(r) { luuPhien(r.phien); taiDuLieu(); if (r.nenDoiMk) setTimeout(function () { moDoiMk(true); }, 900); }
 function moDoiMk(nhac) { DLDoiMatKhau({ nhac: nhac, gui: function (cu, moi) { return goi('doiMatKhau', PHIEN, cu, moi); } }); }
-$('btnDoiMk').onclick = function () { moDoiMk(false); };
+$('btnDoiMk').onclick = function () { if (DEMO) return moDoiMk(false); DL.moCaiDat({ app: 'chu', phien: PHIEN, doiMk: function () { moDoiMk(false); } }); };
 $('buocMk').onsubmit = function (e) {
   e.preventDefault();
   var sdt = $('sdt').value.trim(), mk = $('mk').value;
@@ -303,6 +306,7 @@ function taiDuLieu() {
   $('main').innerHTML = '<div class="loading">Đang tải dữ liệu…</div>';
   goi('layDuLieu', PHIEN).then(function (d) {
     DATA = d; $('tenChu').textContent = d.chu.ho_ten; capNhatBadge(); ve();
+    if (!DEMO) DL.tuDangXuat({ app: 'chu', phien: function () { return PHIEN; }, het: function () { goi('dangXuat', PHIEN).catch(function () {}); luuPhien(null); DATA = null; hienLogin('Đã tự đăng xuất vì lâu không dùng. Vui lòng đăng nhập lại.'); } });
   }).catch(function (e) {
     luuPhien(null);
     hienLogin(String(e && e.message || e).indexOf('HET_PHIEN') >= 0 ? 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.' : 'Không tải được dữ liệu. Vui lòng thử lại.');
