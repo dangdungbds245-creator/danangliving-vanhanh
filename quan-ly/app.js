@@ -9,8 +9,21 @@ var app = $('#app');
 
 // ------------------------------------------------------------ tiện ích
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function tien(n) { return Number(n || 0).toLocaleString('vi-VN') + ' đ'; }
+function tien(n) { n = Math.round(Number(n || 0)); return (n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ'; }
 function soTu(s) { return Number(String(s || '').replace(/[^\d]/g, '')) || 0; }
+/** 2000000 → "2.000.000" (luôn dùng dấu chấm phân cách hàng nghìn). */
+function chamTien(n) { n = soTu(n); return n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; }
+/** Gõ tới đâu thêm dấu chấm tới đó, giữ đúng vị trí con trỏ. */
+function dinhTien(i) {
+  var vt = i.selectionStart == null ? i.value.length : i.selectionStart;
+  var soTruoc = i.value.slice(0, vt).replace(/[^\d]/g, '').length;
+  i.value = chamTien(i.value);
+  var p = 0, dem = 0;
+  while (p < i.value.length && dem < soTruoc) { if (/\d/.test(i.value[p])) dem++; p++; }
+  try { i.setSelectionRange(p, p); } catch (e) {}
+}
+// Mọi ô có class "money" (hoặc data-tien) tự thêm dấu chấm khi gõ.
+document.addEventListener('input', function (e) { var i = e.target; if (i.matches && i.matches('.money input, input[data-tien]')) dinhTien(i); }, true);
 function ngay(s) { if (!s) return ''; var p = String(s).split(' '), d = p[0].split('-'); return d.length < 3 ? s : d[2] + '/' + d[1] + '/' + d[0] + (p[1] ? ' ' + p[1] : ''); }
 function thangVN(t) { var p = String(t).split('-'); return p[1] + '/' + p[0]; }
 function homNay() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
@@ -364,7 +377,7 @@ function oNhap(f, gt, sua) {
   else if (kieu === 'can') inp = lc(S.d.can_ho.map(function (c) { return [c.ma_can, c.ma_can + ' · ' + c.du_an]; }));
   else if (kieu === 'khach') inp = lc(S.d.khach_thue.map(function (c) { return [c.ma_khach, c.ho_ten + (c.sdt ? ' · ' + c.sdt : '')]; }));
   else if (kieu === 'area') inp = '<textarea name="' + k + '">' + esc(v) + '</textarea>';
-  else if (kieu === 'money') inp = '<div class="money"><input type="text" inputmode="numeric" name="' + k + '" value="' + (v ? soTu(v).toLocaleString('vi-VN') : '') + '"></div>';
+  else if (kieu === 'money') inp = '<div class="money"><input type="text" inputmode="numeric" name="' + k + '" value="' + (v ? chamTien(v) : '') + '"></div>';
   else if (kieu === 'date') inp = '<input type="date" name="' + k + '" value="' + esc(v.slice(0, 10)) + '">';
   else inp = '<input type="' + (kieu === 'tel' || kieu === 'email' ? kieu : 'text') + '" name="' + k + '" value="' + esc(v) + '"' + (kieu === 'so' ? ' inputmode="decimal"' : '') + (kieu === 'ma' && sua ? ' readonly' : '') + '>';
   return '<label class="f"><span>' + nhan + '</span>' + inp + '</label>';
@@ -377,7 +390,6 @@ function moForm(bang, dong, mac) {
     (bang === 'hop_dong_thue' ? '<p class="note">Lưu hợp đồng "Đang hiệu lực" sẽ tự đổi căn sang <b>Có khách</b>; kết thúc hợp đồng thì căn về <b>Trống</b> và khách bị khóa app.</p>' : '') +
     '<p class="err"></p><button class="btn" type="submit">Lưu</button>');
   var f = $('#sheetForm');
-  f.querySelectorAll('.money input').forEach(function (i) { i.oninput = function () { var n = soTu(i.value); i.value = n ? n.toLocaleString('vi-VN') : ''; }; });
   f.onsubmit = function (e) {
     e.preventDefault();
     var du = {}, err = $('.err', f), b = $('button[type=submit]', f);
@@ -397,12 +409,11 @@ function moForm(bang, dong, mac) {
 function moThuTien(maCan, soTien) {
   moSheet('Xác nhận đã nhận tiền thuê',
     '<div class="info"><b>' + esc(maCan) + ' · tháng ' + thangVN(S.thang) + '</b>Chỉ bấm khi chủ nhà đã báo nhận được tiền (hoặc gửi ảnh sao kê).</div>' +
-    '<label class="f"><span>Số tiền chủ nhận</span><div class="money"><input type="text" inputmode="numeric" name="so_tien" value="' + soTu(soTien).toLocaleString('vi-VN') + '"></div></label>' +
+    '<label class="f"><span>Số tiền chủ nhận</span><div class="money"><input type="text" inputmode="numeric" name="so_tien" value="' + chamTien(soTien) + '"></div></label>' +
     '<label class="f"><span>Ngày nhận</span><input type="date" name="ngay" value="' + homNay() + '"></label>' +
     '<label class="f"><span>Ghi chú</span><input type="text" name="ghi_chu" placeholder="VD: chủ báo qua Zalo"></label>' +
     '<p class="err"></p><button class="btn green" type="submit">Xác nhận</button>');
   var f = $('#sheetForm');
-  f.so_tien.oninput = function () { var n = soTu(f.so_tien.value); f.so_tien.value = n ? n.toLocaleString('vi-VN') : ''; };
   f.onsubmit = function (e) {
     e.preventDefault(); var b = $('button[type=submit]', f), err = $('.err', f);
     b.disabled = true;
@@ -457,7 +468,7 @@ function veKhac() {
     '<div class="l3"><button class="mini go" id="btnNhac" data-bat="' + (bat ? '0' : '1') + '">' + (bat ? 'Tắt' : 'Bật') + '</button></div></div></section>';
   h += '<section class="sec"><h3>Cài đặt chung</h3><form id="fCaiDat" class="card" style="cursor:default">' +
     o('ten_cong_ty', 'Tên công ty (hiện trên báo cáo tháng)') + o('phi_quan_ly', 'Phí quản lý (0.1 = 10%)', '0.1') + o('vat_phi', 'VAT trên phí (0.1 = 10%, 0.08 = 8%)', '0.1') +
-    o('nguong_duyet', 'Ngưỡng chủ phải duyệt (đồng)', '2000000') + o('email_quan_ly', 'Email nhận nhắc việc & báo sự cố') + o('hotline', 'Hotline / Zalo hiện cho khách', '0905…') +
+    '<label class="f"><span>Ngưỡng chủ phải duyệt</span><div class="money"><input type="text" inputmode="numeric" name="nguong_duyet" value="' + chamTien(giaTri.nguong_duyet) + '" placeholder="2.000.000"></div></label>' + o('email_quan_ly', 'Email nhận nhắc việc & báo sự cố') + o('hotline', 'Hotline / Zalo hiện cho khách', '0905…') +
     '<button class="btn" type="submit">Lưu cài đặt</button></form></section>';
   h += '<section class="sec"><div class="bar"><h3 style="flex:1;margin:0">Hướng dẫn căn hộ cho khách (song ngữ)</h3><button class="btn sm" data-sua="huong_dan">+ Thêm mục</button></div><div class="grid">' +
     d.huong_dan.slice().sort(function (a, b) { return Number(a.thu_tu || 99) - Number(b.thu_tu || 99); }).map(function (x) {
@@ -500,7 +511,6 @@ function moSuaThuChi(maGd) {
     '<p class="err"></p><button class="btn" type="submit">Lưu</button>' +
     '<button type="button" class="btn ghost" id="btnHuyGd" style="color:var(--bad)">Hủy giao dịch này</button>');
   var f = $('#sheetForm'), err = $('.err', f);
-  f.so_tien.oninput = function () { var n = soTu(f.so_tien.value); f.so_tien.value = n ? n.toLocaleString('vi-VN') : ''; };
   var gui = function (du) {
     du.ma_gd = maGd;
     api('qlSuaThuChi', { d: du }).then(function (r) { if (!r.ok) { err.textContent = r.thongBao; return; } dongSheet(); toast('Đã lưu ✓'); taiDuLieu(true); })

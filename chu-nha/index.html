@@ -204,7 +204,7 @@ function docPhien() { try { return localStorage.getItem('dl_phien'); } catch (e)
 /* ================================================================ TIỆN ÍCH */
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function tien(n) { n = Number(n || 0); return n.toLocaleString('vi-VN') + ' đ'; }
+function tien(n) { n = Math.round(Number(n || 0)); return (n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ'; }
 function trieu(n) { n = Number(n || 0); return (n / 1e6).toLocaleString('vi-VN', {maximumFractionDigits: 2}) + ' tr'; }
 function ngay(s) { if (!s) return ''; var p = String(s).split(' '), d = p[0].split('-'); return d[2] + '/' + d[1] + '/' + d[0] + (p[1] ? ' ' + p[1] : ''); }
 function tenThang(t) { var p = String(t).split('-'); return 'Tháng ' + Number(p[1]) + '/' + p[0]; }

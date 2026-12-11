@@ -11,8 +11,21 @@ if (/[?&]nhung=1/.test(location.search)) { document.documentElement.classList.ad
 
 // ------------------------------------------------------------ tiện ích
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function tien(n) { return Number(n || 0).toLocaleString('vi-VN') + ' đ'; }
+function tien(n) { n = Math.round(Number(n || 0)); return (n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ'; }
 function soTu(s) { return Number(String(s || '').replace(/[^\d]/g, '')) || 0; }
+/** 2000000 → "2.000.000" (luôn dùng dấu chấm phân cách hàng nghìn). */
+function chamTien(n) { n = soTu(n); return n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; }
+/** Gõ tới đâu thêm dấu chấm tới đó, giữ đúng vị trí con trỏ. */
+function dinhTien(i) {
+  var vt = i.selectionStart == null ? i.value.length : i.selectionStart;
+  var soTruoc = i.value.slice(0, vt).replace(/[^\d]/g, '').length;
+  i.value = chamTien(i.value);
+  var p = 0, dem = 0;
+  while (p < i.value.length && dem < soTruoc) { if (/\d/.test(i.value[p])) dem++; p++; }
+  try { i.setSelectionRange(p, p); } catch (e) {}
+}
+// Mọi ô có class "money" (hoặc data-tien) tự thêm dấu chấm khi gõ.
+document.addEventListener('input', function (e) { var i = e.target; if (i.matches && i.matches('.money input, input[data-tien]')) dinhTien(i); }, true);
 function ngayVN(s) { if (!s) return ''; var p = String(s).split(' '); var d = p[0].split('-'); return d[2] + '/' + d[1] + (p[1] ? ' ' + p[1] : ''); }
 function homNay() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
 function bayGioLocal() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
@@ -244,7 +257,7 @@ function moSheet(tieuDe, html, guiDi, nutGui) {
   f.scrollTop = 0; $('.sheet-card').scrollTop = 0;
   S.anh = {};
   f.querySelectorAll('.money input').forEach(function (i) {
-    i.addEventListener('input', function () { var n = soTu(i.value); i.value = n ? n.toLocaleString('vi-VN') : ''; i.dispatchEvent(new Event('doi')); });
+    i.addEventListener('input', function () { i.dispatchEvent(new Event('doi')); });
   });
   f.querySelectorAll('.photo input').forEach(function (i) {
     i.onchange = function () {

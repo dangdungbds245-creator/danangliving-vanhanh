@@ -61,7 +61,7 @@ $('#btnNgonNgu').onclick = function () { datNgonNgu(S.lang === 'vi' ? 'en' : 'vi
 
 // ------------------------------------------------------------ tiện ích
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function tien(n) { return Number(n || 0).toLocaleString('vi-VN') + ' đ'; }
+function tien(n) { n = Math.round(Number(n || 0)); return (n < 0 ? '−' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ'; }
 function ngay(s) { if (!s) return ''; var d = String(s).slice(0, 10).split('-'); return d[2] + '/' + d[1] + '/' + d[0]; }
 function thang(s) { var p = String(s).split('-'); return p[1] + '/' + p[0]; }
 function toast(msg, bad) {
